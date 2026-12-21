@@ -28,6 +28,7 @@ def parse_args():
     commands = parser.add_subparsers(dest="action", required=True)
     show = commands.add_parser("show", allow_abbrev=False, help="Show effective preferences.")
     show.add_argument("--folder", default=".")
+    show.add_argument("--saved-only", action="store_true", help="Omit built-in defaults.")
     for action, help_text in (
         ("set", "Save one or more preferences."),
         ("reset", "Remove saved preferences for the selected scope."),
@@ -43,7 +44,7 @@ def parse_args():
     changes = {key: value for key, value in vars(args).items() if key in CHOICES and value}
     if args.folder == "" or (args.action == "set" and not changes):
         parser.error("Missing folder or preference.")
-    return args.action, args.folder, changes
+    return args.action, args.folder, changes, getattr(args, "saved_only", False)
 
 
 def folder_name(folder):
@@ -107,16 +108,17 @@ def write(path, profile):
         Path(stream.name).unlink(missing_ok=True)
 
 
-def run(action, folder, changes):
+def run(action, folder, changes, saved_only=False):
+    defaults = {} if saved_only else BUILTINS
     root = Path.home() / ".ada-radstack"
     default = root / "default.json"
     target = default if folder is None else root / folder_name(folder)
     if checked_stat(root, directory=True) is None:
         if action != "set":
-            return BUILTINS
+            return defaults
         root.mkdir(mode=0o700, exist_ok=True)
         checked_stat(root, directory=True)
-    base = BUILTINS if folder is None else BUILTINS | read(default)
+    base = defaults if folder is None else defaults | read(default)
     if action == "reset":
         if checked_stat(target) is not None:
             target.unlink(missing_ok=True)

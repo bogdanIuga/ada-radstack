@@ -1,4 +1,7 @@
 interface:
   display_name: "Ada Radstack"
-  short_description: "Radiology dictation and report checks"
+  short_description: "Dictare, verificare rapoarte și configurare Ada"
   default_prompt: "$ada-radstack setup"
+
+policy:
+  allow_implicit_invocation: true

@@ -1,5 +1,11 @@
 # Keep runtime state and clinical exports out of this distribution.
 .ada-radstack/
+.claude/
+.codex/
+.agents/
+ada-my-*/
+*.jsonl
+MEMORY.md
 __pycache__/
 *.py[cod]
 .env*
