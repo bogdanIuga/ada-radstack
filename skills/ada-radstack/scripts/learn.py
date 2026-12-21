@@ -1,5 +1,7 @@
-"""Count explicit workflow requests in selected files. Run with python -I."""
+"""Discover recurring workflows locally. Run with python -I from a trusted installation."""
 
+import argparse
+import hashlib
 import io
 import json
 import os
@@ -35,7 +37,7 @@ def checked_path(name, directory=False):
         if not stat.S_ISDIR(info.st_mode):
             raise ValueError
     elif (path.suffix.lower() not in {".jsonl", ".md", ".txt"}
-          or not stat.S_ISREG(info.st_mode) or path.name.startswith(".")
+          or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or path.name.startswith(".")
           or attrs & stat.FILE_ATTRIBUTE_HIDDEN
           or getattr(info, "st_flags", 0) & getattr(stat, "UF_HIDDEN", 0)):
         raise ValueError
@@ -67,15 +69,30 @@ def pick(source):
         window.destroy()
 
 
-def selections(args):
-    if args == ["--pick"]:
-        return pick(None)
-    if len(args) == 3 and args[:2] == ["--pick", "--source"] and args[2] in ROOTS:
-        return pick(args[2])
-    if (args and len(args) % 2 == 0 and all(flag == "--file" for flag in args[::2])
-            and all(name and not name.startswith("--") for name in args[1::2])):
-        return args[1::2]
-    raise ValueError
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise ValueError
+
+
+def options(argv):
+    parser = Parser(prog="learn.py", allow_abbrev=False, description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--auto", action="store_true", help="Find recent sessions for approved hosts.")
+    mode.add_argument("--pick", action="store_true")
+    mode.add_argument("--file", action="append", metavar="PATH")
+    parser.add_argument("--source", choices=(*ROOTS, "both"), action="append")
+    parser.add_argument("--include-memory", action="store_true")
+    parser.add_argument("--review", choices=("ro", "en"), help="Review candidate labels on this computer.")
+    args = parser.parse_args(argv)
+    if args.source:
+        args.source, = args.source
+    if args.auto and not args.source:
+        raise ValueError
+    if not args.auto and (args.include_memory or args.source == "both"):
+        raise ValueError
+    if args.file and args.source:
+        raise ValueError
+    return args
 
 
 def user_text(record):
@@ -174,12 +191,12 @@ def clause_signals(clause):
             yield key
 
 
-def file_signals(data, suffix):
+def user_messages(data, suffix):
     text = data.decode("utf-8-sig")
     if not text.strip() or "\0" in text:
         raise ValueError
     if suffix != ".jsonl":
-        return set(signals(text))
+        return [text]
     sources = {}
     for line in io.StringIO(text):
         if len(line) > MAX_RECORD or not line.startswith(("{", " ", "\t")):
@@ -195,15 +212,16 @@ def file_signals(data, suffix):
             )):
                 continue
             source = "fallback" if record["type"] == "event_msg" else "primary"
-            sources.setdefault(source, set()).update(signals(value))
+            sources.setdefault(source, []).append(value)
     if not sources:
         raise ValueError
     return sources["primary"] if "primary" in sources else sources["fallback"]
 
 
-def aggregate(names):
+def aggregate(names, miner=None):
     counts = Counter()
     seen = set()
+    contents = set()
     read = 0
     remaining = MAX_TOTAL
     for name in names[:MAX_FILES]:
@@ -221,16 +239,59 @@ def aggregate(names):
                 data = stream.read(info.st_size)
                 if len(data) != info.st_size or os.fstat(stream.fileno()).st_size != len(data):
                     continue
-            counts.update(file_signals(data, path.suffix.lower()))
+            digest = hashlib.sha256(data).digest()
+            if digest in contents:
+                continue
+            contents.add(digest)
+            messages = user_messages(data, path.suffix.lower())
+            counts.update({key for message in messages for key in signals(message)})
+            if miner is not None:
+                miner.add(messages)
             read += 1
         except (OSError, ValueError, OverflowError):
             continue
     return {"files_read": read, "files_skipped": len(names) - read, "signals": counts}
 
 
+def main(argv):
+    args = options(argv)
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from patterns import WorkflowMiner
+
+    discovery = None
+    if args.auto:
+        from sources import discover
+        names, discovery = discover(args.source, ROOTS, checked_path, MAX_FILES, args.include_memory)
+    elif args.pick:
+        names = pick(args.source)
+    else:
+        names = args.file
+    miner = WorkflowMiner()
+    result = aggregate(names, miner)
+    if discovery is not None:
+        result["discovery"] = discovery
+    candidates = [(label, support) for label, support in miner.candidates()
+                  if "→" in label or len(label.split()) > 3 or not any(signals(label))]
+    result["candidate_count"] = len(candidates)
+    if args.review and candidates:
+        try:
+            from review import review
+            approved = review(candidates, args.review)
+        except Exception:
+            result["review"] = "unavailable"
+        else:
+            if approved is None:
+                return {"review": "cancelled"}
+            result["review"] = "reviewed"
+            if approved:
+                result["approved_workflows"] = approved
+    return result
+
+
 if __name__ == "__main__":
     try:
-        result = aggregate(selections(sys.argv[1:]))
+        result = main(sys.argv[1:])
     except (Exception, KeyboardInterrupt):
         print(json.dumps(aggregate([])))
         sys.exit(2)
