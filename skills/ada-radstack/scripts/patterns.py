@@ -192,10 +192,22 @@ class WorkflowMiner:
             else:
                 groups[normalized] = _Pattern(pattern.label, pattern.files)
         repeated = [(key, p) for key, p in groups.items() if p.support >= 2]
+        broader = set()
+        for key, pattern in repeated:
+            if _ARROW in key:
+                continue
+            for end in range(2, len(key)):
+                prefix = key[:end]
+                shorter = groups.get(prefix)
+                if (shorter and pattern.label.casefold().startswith(shorter.label.casefold() + " ")
+                        and (shorter.files & ~pattern.files).bit_count() < 2):
+                    broader.add(prefix)
         repeated.sort(key=lambda item: (-(3 * item[1].support + len(item[0])), item[1].label))
         chosen = []
         result = []
         for key, pattern in repeated:
+            if key in broader:
+                continue
             if any(_subsequence(key, other) or _subsequence(other, key) for other in chosen):
                 continue
             chosen.append(key)

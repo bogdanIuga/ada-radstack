@@ -1,12 +1,23 @@
 """Review local phrases before sharing any workflow labels with the host."""
 
+import re
 from tkinter import Tk, BooleanVar, StringVar, ttk
+
+
+WORK_TERMS = re.compile(
+    r"\b(?:research|cercetare|literatur\w*|evidence|dovezi|studii\w*|studies|articles?|articol\w*|"
+    r"citations?|cita[țt]i\w*|presentations?|prezent[ăa]r\w*|slides?|diapozitiv\w*|"
+    r"conferences?|conferin[țt]\w*|congress|congres\w*|reports?|raport\w*|"
+    r"dictation|dictare\w*|excel|spreadsheets?|workbooks?|xlsx)\b",
+    re.IGNORECASE,
+)
+TAB_NAMES = {"ro": ("Activități de lucru", "Alte idei"), "en": ("Work activities", "Other ideas")}
 
 
 COPY = {
     "ro": (
-        "Ce activități vrei să păstrezi?",
-        "Propuneri locale din cel puțin două fișiere. Corectează denumirile și bifează doar activitățile tale.",
+        "Pentru ce activități vrei ajutor?",
+        "Ada a găsit aceste activități în cel puțin două fișiere. Poți schimba denumirile. Bifează doar ce vrei să trimiți.",
         "Elimină numele, datele pacienților și constatările. În chat ajung frecvențele și doar denumirile bifate. Procesarea poate avea loc la distanță.",
         "fișiere",
         "Renunță",
@@ -15,7 +26,7 @@ COPY = {
         "Folosește între 2 și 15 cuvinte, cel mult 90 de caractere, fără cifre sau simboluri speciale.",
     ),
     "en": (
-        "Which workflows should Ada keep?",
+        "Which activities would you like help with?",
         "Local suggestions from at least two files. Edit the labels and select only your own workflows.",
         "Remove names, patient information and clinical findings. The assistant receives counts and only the labels you select. Processing may be remote.",
         "files",
@@ -53,21 +64,31 @@ def review(candidates, language):
                 row=i, column=0, columnspan=3, sticky="w", pady=(0, 8))
         pages = ttk.Notebook(frame)
         pages.grid(row=3, column=0, columnspan=3, sticky="ew")
+        pages.enable_traversal()
         choices = []
         page_size = 6
-        for i, (label, support) in enumerate(candidates):
-            if i % page_size == 0:
-                page = ttk.Frame(pages, padding=6)
-                page.columnconfigure(1, weight=1)
-                pages.add(page, text=f" {i + 1} – {min(i + page_size, len(candidates))} ")
-            row = i % page_size
-            selected = BooleanVar(window, False)
-            name = StringVar(window, label)
-            ttk.Checkbutton(page, variable=selected).grid(row=row, column=0)
-            field = ttk.Entry(page, textvariable=name, width=68, exportselection=False)
-            field.grid(row=row, column=1, sticky="ew", padx=6, pady=3)
-            ttk.Label(page, text=f"{support} {unit}").grid(row=row, column=2, sticky="w")
-            choices.append((selected, name, support, field))
+        primary, other = [], []
+        for candidate in candidates:
+            label, _ = candidate
+            group = primary if "→" in label or WORK_TERMS.search(label) else other
+            group.append(candidate)
+        groups = zip(TAB_NAMES[language], (primary, other)) if primary and other else [("", candidates)]
+        for caption, group in groups:
+            for i, (label, support) in enumerate(group):
+                row = i % page_size
+                if row == 0:
+                    page = ttk.Frame(pages, padding=6)
+                    page.columnconfigure(1, weight=1)
+                    span = f"{i + 1} – {min(i + page_size, len(group))}"
+                    tab = caption if caption and len(group) <= page_size else f"{caption} {span}".strip()
+                    pages.add(page, text=f" {tab} ")
+                selected = BooleanVar(window, False)
+                name = StringVar(window, label)
+                ttk.Checkbutton(page, variable=selected).grid(row=row, column=0)
+                field = ttk.Entry(page, textvariable=name, width=68, exportselection=False)
+                field.grid(row=row, column=1, sticky="ew", padx=6, pady=3)
+                ttk.Label(page, text=f"{support} {unit}").grid(row=row, column=2, sticky="w")
+                choices.append((selected, name, support, field))
 
         error = ttk.Label(frame, foreground="#ac2828", wraplength=650)
         error.grid(row=4, column=0, columnspan=3, sticky="w", pady=6)

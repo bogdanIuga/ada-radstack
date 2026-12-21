@@ -156,6 +156,12 @@ REQUESTS = {
                          rf"tabel{GAP}(?:literatura|literaturii|studii(?:le)?|articole(?:le)?|dovezi)"),
 }
 POSITIVE = {key: re.compile(r"\b(?:" + rule + r")\b") for key, rule in REQUESTS.items()}
+PRESET_PHRASES = {
+    key: re.compile(r"(?:" + rule.replace(GAP, r"(?: (?:de|cu|din|with|the|my)){0,2} ") + r")")
+    for key, rule in REQUESTS.items()
+}
+PRESET_PREFIX = re.compile(r"^(?:create|prepare|make|draft|creeaza|pregateste|redacteaza|fa) "
+                           r"(?:(?:a|an|the|un|o) )?")
 NEGATIVE = re.compile(r"\b(?:nu|fara|no|not|never|without|avoid|don['’]t)\b *")
 NEGATED_REQUESTS = {
     "diacritics-off": r"(?:scrie )?(?:cu |with )?diacritic(?:e(?:le)?|s)",
@@ -189,6 +195,15 @@ def clause_signals(clause):
     for key, pattern in POSITIVE.items():
         if pattern.search(clause):
             yield key
+
+
+def duplicates_preset(label, counts):
+    if "→" in label:
+        return False
+    phrase = " ".join(label.casefold().translate(FOLD).split())
+    core = PRESET_PREFIX.sub("", phrase)
+    return any(counts[key] and (pattern.fullmatch(phrase) or pattern.fullmatch(core))
+               for key, pattern in PRESET_PHRASES.items())
 
 
 def user_messages(data, suffix):
@@ -272,7 +287,7 @@ def main(argv):
     if discovery is not None:
         result["discovery"] = discovery
     candidates = [(label, support) for label, support in miner.candidates()
-                  if "→" in label or len(label.split()) > 3 or not any(signals(label))]
+                  if not duplicates_preset(label, result["signals"])]
     result["candidate_count"] = len(candidates)
     if args.review and candidates:
         try:
