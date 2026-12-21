@@ -1,0 +1,42 @@
+# How Ada Radstack works
+
+[Codex](https://developers.openai.com/codex/skills/) loads [one skill](../skills/ada-radstack/SKILL.md) with a short set of routing instructions. One installation includes the procedures and the local profile helper. No external skill, server, background process, vendor API or patient database is required. Codex itself runs the language model and may send context to its configured service.
+
+## What happens during dictation
+
+1. Codex can select the skill implicitly. Setup also offers a [marked instruction](../skills/ada-radstack/assets/routing.md) in the active personal [Codex instructions file](https://developers.openai.com/codex/guides/agents-md/). That rule applies to future chats across folders. Higher-priority instructions, product restrictions or disabled skills can affect activation.
+2. On the first draft in a working directory, Codex is instructed to run the installed [helper](../skills/ada-radstack/scripts/profile.py) in read-only mode. It resolves the folder path without reading its contents. It returns language, layout, heading style and diacritics. Later requests in the same folder and conversation can reuse those preferences. Without Python, dictation still works with the stated preferences for that conversation.
+3. The [dictation procedure](../skills/ada-radstack/references/dictation.md) handles fragments, corrections and report comparison. It asks for clarification on unresolved contradictions. These are instructions for a language model. They cannot guarantee detection of an error or erase earlier messages from a conversation. Use a fresh chat for each examination when separation matters.
+
+The [ACR dictation assistant use case](https://www.acr.org/Data-Science-and-Informatics/AI-in-Your-Practice/AI-Use-Cases/Virtual-Transcriptionist-Dictation-Assistant) describes the error types that motivated the text checks. A clinician must compare the draft with the source. Ada has not been clinically validated.
+
+## Settings and privacy
+
+[Setup](../skills/ada-radstack/references/setup.md) uses clinician-selected fictional examples or blank templates. It can infer a proposed presentation style, pending approval. It cannot learn a clinical vocabulary, reproduce arbitrary custom headings, or infer a protocol from a folder. Give exact one-off formatting instructions for those cases.
+
+| Location | Content |
+| --- | --- |
+| `~/.ada-radstack/default.json` | User preferences |
+| `~/.ada-radstack/<hash>.json` | Overrides for one resolved directory, keyed by SHA-256 of its normalized path |
+| Active personal Codex instructions | Optional marked routing rule |
+| Project folders | No setup files. Project state is created only on request. |
+
+The hash is a lookup key. Someone with access to the settings can check guesses about the folder name. Use separate OS accounts on shared computers. Store preferences under a trusted home directory. Change one profile at a time. Concurrent edits to one profile can overwrite each other. Moving a folder changes its lookup key. Reusing the same path can reuse an old style.
+
+The helper accepts a fixed set of choices and writes no report text. This does not control Codex chat history, operating system logs, shell history, organization retention or file sync. Avoid sensitive paths and never send clinical content as command arguments. This repository should only contain software, documentation and synthetic examples.
+
+## Design choices
+
+| Approach | What Ada uses |
+| --- | --- |
+| [pstack](https://github.com/cursor/plugins/tree/main/pstack) | One entry point, task-specific procedures and explicit checks. A simple dictation stays in the current conversation. |
+| [ICM Architect](https://github.com/RinDig/icm-architect) | A [resumable workspace](../skills/ada-radstack/references/workspace.md) for recurring projects. Inputs, rules and outputs have different roles. A changed input invalidates dependent checks. |
+| [Related skills](related-skills.md) | Report structure and discrepancy review inform the workflow. No third-party skill code runs during dictation. |
+
+The original separate Excel, statistics, research, writing, review, automation and feedback functions live in [project procedures](../skills/ada-radstack/references/projects.md), the relevant checks and the setup flow. This keeps the clinician's commands the same across tasks.
+
+## Change or remove settings
+
+Ask Ada to change a default or a named folder. It should preview the change before writing. To remove an override, reset that exact directory. Resetting the default leaves folder profiles intact.
+
+For complete removal, ask Ada to remove only its unchanged marked block from the personal Codex instructions before disabling the skill. Review and remove the remaining Ada preference files under `~/.ada-radstack/` if desired. Disable or remove the installed skill using Codex, then start a new chat. Project outputs remain where you saved them.

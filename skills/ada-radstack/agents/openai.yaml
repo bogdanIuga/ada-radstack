@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ada Radstack"
+  short_description: "Radiology dictation and report checks"
+  default_prompt: "$ada-radstack setup"

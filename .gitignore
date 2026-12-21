@@ -1,0 +1,25 @@
+# Keep runtime state and clinical exports out of this distribution.
+.ada-radstack/
+__pycache__/
+*.py[cod]
+.env*
+*.log
+*.json
+*.csv
+*.tsv
+*.xls*
+*.ods
+*.doc*
+*.pdf
+*.dcm
+*.dicom
+*.nii*
+*.zip
+*.wav
+*.m4a
+*.mp3
+*.png
+*.jpg
+*.jpeg
+*.txt
+.DS_Store

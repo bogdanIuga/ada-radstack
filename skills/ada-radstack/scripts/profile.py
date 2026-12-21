@@ -1,0 +1,135 @@
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import stat
+import sys
+import tempfile
+
+
+CHOICES = {
+    "language": ("auto", "ro", "en", "fr", "de", "es", "it"),
+    "layout": ("sections", "narrative", "verbatim"),
+    "diacritics": ("auto", "on", "off"),
+    "headings": ("standard", "short", "none"),
+}
+BUILTINS = {key: values[0] for key, values in CHOICES.items()}
+MAX_PROFILE_BYTES = 4096
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, "Invalid profile arguments. See profile.py --help.\n")
+
+
+def parse_args():
+    parser = Parser(prog="profile.py", allow_abbrev=False)
+    commands = parser.add_subparsers(dest="action", required=True)
+    show = commands.add_parser("show", allow_abbrev=False, help="Show effective preferences.")
+    show.add_argument("--folder", default=".")
+    for action, help_text in (
+        ("set", "Save one or more preferences."),
+        ("reset", "Remove saved preferences for the selected scope."),
+    ):
+        command = commands.add_parser(action, allow_abbrev=False, help=help_text)
+        scope = command.add_mutually_exclusive_group(required=True)
+        scope.add_argument("--default", action="store_true")
+        scope.add_argument("--folder")
+        if action == "set":
+            for name, choices in CHOICES.items():
+                command.add_argument("--" + name, choices=choices)
+    args = parser.parse_args()
+    changes = {key: value for key, value in vars(args).items() if key in CHOICES and value}
+    if args.folder == "" or (args.action == "set" and not changes):
+        parser.error("Missing folder or preference.")
+    return args.action, args.folder, changes
+
+
+def folder_name(folder):
+    path = Path(folder).expanduser().resolve(strict=True)
+    if not path.is_dir():
+        raise ValueError
+    identity = os.path.normcase(str(path)).encode("utf-8", "surrogatepass")
+    return hashlib.sha256(identity).hexdigest() + ".json"
+
+
+def checked_stat(path, directory=False):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    if getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        raise ValueError
+    if directory:
+        if not stat.S_ISDIR(info.st_mode):
+            raise ValueError
+    elif not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise ValueError
+    return info
+
+
+def preferences(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result or value not in CHOICES.get(key, ()):
+            raise ValueError
+        result[key] = value
+    return result
+
+
+def read(path):
+    info = checked_stat(path)
+    if info is None:
+        return {}
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+    with os.fdopen(os.open(path, flags), "rb") as stream:
+        if not os.path.samestat(info, os.fstat(stream.fileno())):
+            raise ValueError
+        data = stream.read(MAX_PROFILE_BYTES + 1)
+    if len(data) > MAX_PROFILE_BYTES:
+        raise ValueError
+    profile = json.loads(data.decode("utf-8"), object_pairs_hook=preferences)
+    if not isinstance(profile, dict):
+        raise ValueError
+    return profile
+
+
+def write(path, profile):
+    stream = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    try:
+        with stream:
+            stream.write((json.dumps(profile) + "\n").encode("utf-8"))
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(stream.name, path)
+    finally:
+        Path(stream.name).unlink(missing_ok=True)
+
+
+def run(action, folder, changes):
+    root = Path.home() / ".ada-radstack"
+    default = root / "default.json"
+    target = default if folder is None else root / folder_name(folder)
+    if checked_stat(root, directory=True) is None:
+        if action != "set":
+            return BUILTINS
+        root.mkdir(mode=0o700, exist_ok=True)
+        checked_stat(root, directory=True)
+    base = BUILTINS if folder is None else BUILTINS | read(default)
+    if action == "reset":
+        if checked_stat(target) is not None:
+            target.unlink(missing_ok=True)
+        return base
+    saved = read(target)
+    updated = saved | changes
+    if updated != saved:
+        write(target, updated)
+    return base | updated
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps(run(*parse_args())))
+    except (OSError, ValueError, RuntimeError, OverflowError):
+        sys.exit("Cannot use this folder or profile. Check the directory and saved settings.")
