@@ -10,7 +10,7 @@ A skill for **Codex and Claude Code** that discovers recurring radiology workflo
 
 To install this revision, download the repository ZIP from the current branch and extract the [ada-radstack folder](skills/ada-radstack). Place the folder in the personal skills location for your host.
 
-Use Python 3.10 or later with Tk for the local review window. Restart the host if the skill is missing. For the main branch after merge, you can also ask Codex to run `$skill-installer https://github.com/bogdanIuga/ada-radstack/tree/main/skills/ada-radstack`.
+Restart the host if the skill is missing. For the main branch after merge, you can also ask Codex to run `$skill-installer https://github.com/bogdanIuga/ada-radstack/tree/main/skills/ada-radstack`.
 
 | Host | Personal skill folder | Start learning | Interview or profile setup |
 | --- | --- | --- | --- |
@@ -20,11 +20,13 @@ Use Python 3.10 or later with Tk for the local review window. Restart the host i
 ## Create your personal skills
 
 1. Run **learn**. Approve the active host, or both hosts, for a one-time scan of recent conversations across projects. Local memory notes are optional.
-2. Ada looks for related phrases and steps repeated across distinct files. A local window lets you rename, select or reject suggestions. No label is selected initially. Only approved labels and aggregate counts can reach the assistant through the reader.
+2. Ada groups related requests across files, even when some words differ. A local window lets you rename, select or reject suggestions. No label is selected initially. Only approved labels and aggregate counts can reach the assistant through the reader.
 3. The assistant drafts a new skill for each distinct outcome. Review the proposed steps, scope and destination, then decide which skills to install.
 4. Start a fresh conversation and work normally. No history scan runs during dictation. Ask Ada to learn again to update your choices.
 
-For example, repeated requests to turn a bibliography into a slide outline and group slides by topic can lead to a proposed `ada-my-teaching-slides` skill. The name and procedure are drafted for you. This workflow needs no entry in a fixed catalog.
+For example, “Pregătește prezentarea pentru congres” and “Creează diapozitive pentru conferință” can lead to one proposed skill. Ada matches common Romanian and English terms and looks for interchangeable words in the current sample. You review the proposal before it becomes a personal skill.
+
+Matching runs automatically inside `learn`, without downloads, extra packages or a separate model. The reader uses an available Python 3.10+ runtime. Tk displays the private review window. If either is missing, Ada can build a skill from a short conversation instead.
 
 Ada keeps four presets for familiar requests including dictation, prior comparisons, spreadsheet reconciliation and literature tables. It can also [draft other skills](skills/ada-radstack/references/custom.md) from the activities you approve. See [recognition limits and privacy](docs/personalization.md) before using history on a shared device.
 

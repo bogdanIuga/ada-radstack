@@ -1,12 +1,20 @@
 # How Ada learns a workflow
 
-The public skill contains general methods for working with AI, organizing projects and checking outputs. Each clinician chooses the private skills they want on their own computer. Learning runs on request and does not train a model.
+The public skill contains general methods for working with AI, organizing projects and checking outputs. The reader groups requests on the clinician's computer during each scan. Only the skills and settings the clinician approves persist in Ada.
 
 ## Start with one command
 
 Use `$ada-radstack learn` in Codex or `/ada-radstack learn` in Claude Code. The [guided procedure](../skills/ada-radstack/references/learn.md) asks which host may be scanned. Recent sessions across projects in that host are in scope. Memory notes are a separate option. If this account mixes work and personal chats, consider the interview instead.
 
 Ada locates the files automatically. It does not retrieve cloud conversations, change memory settings or run in the background. Use the interview if your chats are remote, missing or outside your approved environment.
+
+## How wording is matched
+
+The [local matcher](../skills/ada-radstack/scripts/patterns.py) uses a small Romanian and English vocabulary for common actions and objects. “Pregătește prezentarea pentru congres” and “Creează diapozitive pentru conferință” can describe the same task. Unlisted words still participate. Word order matters, especially when converting one format to another.
+
+Ada also looks for terms that the clinician uses in the same position in two distinct contexts. For example, suppose both “machetă” and “șablon” occur between “exportă” and “congres”, and between “verifică” and “raport”. Ada can group the terms for this scan when neither has a competing match. A match suggests similar usage. It does not establish that the terms mean the same thing.
+
+You see a representative phrase. Its count covers distinct files across the matched variants, with one vote per file. Deselect or rename suggestions that combine different tasks. The matcher never changes a clinical draft. It uses no downloaded model, external service, saved vocabulary or additional configuration.
 
 ## From recurring requests to a private skill
 
@@ -38,7 +46,7 @@ Paths outside the known layouts, unsupported databases, links and inaccessible f
 - Up to 32 files are selected, with a 16 MiB per-file limit and a 64 MiB total read budget. The reader deduplicates identical files. Unsupported JSONL records and records longer than 1,048,576 characters are ignored.
 - Phrase discovery samples up to 512,000 characters per file. It normalizes Romanian spelling and common word endings, omits long or potentially sensitive lines, and ranks recurring phrases and adjacent steps. Up to 2,048 new patterns per file enter the index. The in-memory index holds at most 65,536 patterns. A candidate needs matches in two distinct files. At most 12 suggestions reach a review round. This display limit is independent of the number of possible workflow types.
 - Repetition can reflect copied instructions or summaries. The algorithm can miss synonyms, long prompts or one-off tasks. It does not verify causality, clinical correctness or whether a workflow was completed.
-- The window requires Python with Tk and a desktop session. If the window is unavailable, the reader returns only counts, known signal keys and status. No unapproved label is printed. The clinician can use the interview. Closing the review window cancels the proposed handoff.
+- Ada looks for a trusted, available Python 3.10+ runtime. The window uses Tk and a desktop session. If the window is unavailable, the reader returns only counts, known signal keys and status. No unapproved label is printed. Without Python, the assistant skips the scan and can draft a personal skill from an interview. Closing the review window cancels the proposed handoff.
 - The reader makes no network requests and writes no history index. Its filters are not a de-identification guarantee. The host may process approved output remotely or retain its own conversations. Never include identifiable case material in a label.
 
 ## Where choices apply

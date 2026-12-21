@@ -1,6 +1,8 @@
 # One guided setup
 
-This is the interview path for `$ada-radstack setup` in Codex or `/ada-radstack setup` in Claude Code. For learning from history use [personalization](learn.md) only when explicitly selected. Finish in the same conversation. Do not ask the clinician to type shell commands. Use [the installed helper](../scripts/profile.py) with Python 3.10+ in isolated mode. The helper has no network operations. Host permissions still apply.
+This is the interview path for `$ada-radstack setup` in Codex or `/ada-radstack setup` in Claude Code. Use [personalization](learn.md) only on request. Do not ask the clinician to type commands or install software.
+
+If Python 3.10+ is unavailable, skip all helper commands. Ask for one recurring task and how the result should look. Draft [one personal skill](custom.md) from that answer. Preview it for approval and install it using the host's file tools when permitted. Explain that folder overrides require the profile helper. Do not claim to have analyzed history.
 
 ## Learn the workflow
 

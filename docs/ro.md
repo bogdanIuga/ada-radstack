@@ -8,7 +8,7 @@ Ada caută activitățile care se repetă în conversațiile tale din Codex sau 
 
 ## Prima utilizare
 
-1. Descarcă arhiva ramurii dorite și copiază folderul [ada-radstack](../skills/ada-radstack) în `~/.agents/skills/` pentru Codex sau în `~/.claude/skills/` pentru Claude Code. Analiza locală folosește Python 3.10 sau mai nou, cu Tk pentru fereastra de selecție.
+1. Descarcă arhiva ramurii dorite și copiază folderul [ada-radstack](../skills/ada-radstack) în `~/.agents/skills/` pentru Codex sau în `~/.claude/skills/` pentru Claude Code.
 
 2. Dacă Ada nu apare, repornește aplicația. Deschide unul dintre folderele tale. În Codex scrie comanda de mai jos. În Claude Code folosește `/ada-radstack learn`.
 
@@ -22,9 +22,11 @@ Ada caută activitățile care se repetă în conversațiile tale din Codex sau 
 
 ### Exemplu fictiv
 
-În mai multe conversații, ceri „Pregătește prezentarea din bibliografie, apoi grupează slide-urile după temă”. Ada poate observa acești doi pași și îți poate propune un skill pentru prezentări didactice. Asistentul redactează procedura, iar tu poți corecta rezultatul dorit înainte de instalare.
+Într-o conversație ceri „Pregătește prezentarea pentru congres”. În alta spui „Creează diapozitive pentru conferință”. Ada poate grupa cele două formulări și propune un singur skill pentru prezentări. Verifică dacă cererile au într-adevăr același scop.
 
-Un tipar repetat poate fi doar o coincidență. Verifică denumirile pe un ecran privat. Dacă fereastra nu se poate deschide, propunerile noi rămân ascunse. Poți folosi interviul din `setup`. Ada nu monitorizează contul în fundal. Repetă `learn` pentru o nouă analiză. [Formate și limite](personalization.md).
+Recunoașterea formulărilor echivalente pornește automat. Nu ai de ales un model sau de configurat un serviciu. Asocierile găsite în istoric rămân în memorie doar pe durata analizei. Se păstrează skill-urile pe care le aprobi.
+
+Analiza istoricului folosește Python 3.10 sau mai nou, dacă este disponibil. Fereastra de verificare folosește Tk. Dacă nu se deschide, denumirile rămân private. Dacă lipsește Python, Ada îți propune să descrii o activitate într-o conversație scurtă. Nu îți cere să instalezi nimic. [Formate și limite](personalization.md).
 
 ## În timpul lucrului
 
