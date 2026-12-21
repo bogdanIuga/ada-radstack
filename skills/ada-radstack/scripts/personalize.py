@@ -103,20 +103,29 @@ class Parser(argparse.ArgumentParser):
 
 
 def destination(host, kind):
-    root = Path.home() / ".agents"
+    sys.dont_write_bytecode = True
+    script = Path(__file__).resolve()
+    sys.path.insert(0, str(script.parent))
+    from sources import host_root
+
+    home = Path.home()
+    target = Path(f"ada-my-{kind}") / "SKILL.md"
     if host == "claude":
-        root = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude").expanduser()
-    if not root.is_absolute() or ".." in root.parts or root.anchor.startswith(("//", "\\\\")):
-        raise ValueError
-    path = root / "skills" / f"ada-my-{kind}" / "SKILL.md"
-    source = Path(__file__).resolve().parents[1]
-    repo = source.parent.parent
-    if source in path.parents or (repo in path.parents and (repo / ".git").exists()):
+        root = host_root(os.getenv("CLAUDE_CONFIG_DIR", str(home / ".claude"))) / "skills"
+    else:
+        root = host_root(str(home / ".agents")) / "skills"
+        other = host_root(os.getenv("CODEX_HOME", str(home / ".codex"))) / "skills"
+        if script == other / "ada-radstack" / "scripts" / "personalize.py":
+            root, other = other, root
+        if other != root and checked_target(other / target) is not None:
+            raise ValueError
+    path = root / target
+    if script.parents[1] in path.parents:
         raise ValueError
     return path
 
 
-def inspect_target(path, create_dirs=False):
+def checked_target(path, create_dirs=False):
     for entry in [*reversed(path.parents), path]:
         try:
             info = entry.lstat()
@@ -130,10 +139,23 @@ def inspect_target(path, create_dirs=False):
         if entry != path:
             if not stat.S_ISDIR(info.st_mode):
                 raise ValueError
+            try:
+                (entry / ".git").lstat()
+            except FileNotFoundError:
+                pass
+            else:
+                raise ValueError
             if entry == path.parent and any(item.name != path.name for item in entry.iterdir()):
                 raise ValueError
     if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
         raise ValueError
+    return info
+
+
+def inspect_target(path, create_dirs=False):
+    info = checked_target(path, create_dirs)
+    if info is None:
+        return None
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
     with os.fdopen(os.open(path, flags), "rb") as stream:
         if not os.path.samestat(info, os.fstat(stream.fileno())):
@@ -160,10 +182,12 @@ def apply(path, kind, proposed, install):
                 os.fsync(stream.fileno())
             if inspect_target(path) != previous:
                 raise ValueError
-            if previous is None:
-                os.link(stream.name, path)
-            else:
+            if previous is not None:
                 os.replace(stream.name, path)
+            elif os.name == "nt":
+                os.rename(stream.name, path)
+            else:
+                os.link(stream.name, path)
         finally:
             Path(stream.name).unlink(missing_ok=True)
     return ("create" if previous is None else "update"), flags
@@ -186,14 +210,18 @@ def main():
         parser.error("Invalid selection")
     try:
         status, previous = apply(destination(host, kind), kind, proposed, args.install)
-    except (OSError, ValueError, RuntimeError, OverflowError):
+    except (FileExistsError, ValueError, RuntimeError, OverflowError):
         status, previous = "conflict", []
+    except PermissionError:
+        status, previous = "permission-denied", []
+    except OSError:
+        status, previous = "io-error", []
     print(status)
     if not args.install:
         if previous:
             print("previous:", *previous)
         print(proposed.decode("utf-8"), end="")
-    return int(status == "conflict")
+    return int(status in {"conflict", "permission-denied", "io-error"})
 
 
 if __name__ == "__main__":

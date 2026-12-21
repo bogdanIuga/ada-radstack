@@ -12,11 +12,8 @@ MAX_DIRECTORIES = 512
 CODEX_NOTES = ("MEMORY.md", "memory_summary.md", "raw_memories.md")
 
 
-def _root(variable, default):
-    value = os.getenv(variable)
+def host_root(value):
     home = Path.home()
-    if value is None:
-        value = str(home / default)
     root = Path(value)
     if (not root.is_absolute() or not root.name or root == home or ".." in root.parts
             or value.startswith(("//", "\\\\")) or value != value.strip()
@@ -25,7 +22,8 @@ def _root(variable, default):
     if os.name == "nt":
         from ctypes import windll
 
-        if (len(root.drive) != 2 or any(part.endswith((" ", ".")) for part in root.parts)
+        if (len(root.drive) != 2 or ":" in str(root)[len(root.drive):]
+                or any(part.endswith((" ", ".")) for part in root.parts)
                 or windll.kernel32.GetDriveTypeW(root.anchor) not in (2, 3, 5, 6)):
             raise ValueError
     return root
@@ -127,7 +125,9 @@ def discover(source, roots, checked_path, limit, include_memory=False):
     memory = {host: _Scan(checked_path) for host in hosts} if include_memory else {}
     for host in hosts:
         try:
-            root, _ = checked_path(_root(*roots[host]), directory=True)
+            variable, default = roots[host]
+            location = os.getenv(variable, str(Path.home() / default))
+            root, _ = checked_path(host_root(location), directory=True)
         except (OSError, RuntimeError, ValueError):
             continue
         if host == "codex":
