@@ -4,7 +4,7 @@
 
 A new examination, "caz nou", "alt pacient" or a new working folder starts a clean case. Use earlier text only for a clear continuation or correction to a single active draft in this conversation. When "continuă" has no unique target, ask which draft the user means. In a new conversation require the actual text or an explicitly selected source. Never load the most recent report on disk automatically.
 
-If the radiologist says to wait for "gata", acknowledge once, collect only those fragments in this conversation and wait. If they only say "dictez", invite the text once. With report content and no wait request, return a draft immediately. Distinguish a prior exam from current findings. Respect instructions like "doar concluzia" or "doar corectează greșelile".
+If the radiologist says to wait for "gata", or the personal skill requests it for live dictation, acknowledge once, collect only those fragments in this conversation and wait. If they only say "dictez", invite the text once. With report content and no wait preference, return a draft immediately. Distinguish a prior exam from current findings. Respect instructions like "doar concluzia" or "doar corectează greșelile".
 
 ## Edit
 

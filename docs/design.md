@@ -1,24 +1,25 @@
 # How Ada Radstack works
 
-[Codex](https://developers.openai.com/codex/skills/) loads [one skill](../skills/ada-radstack/SKILL.md) with a short set of routing instructions. One installation includes the procedures and the local profile helper. No external skill, server, background process, vendor API or patient database is required. Codex itself runs the language model and may send context to its configured service.
+[Codex](https://developers.openai.com/codex/skills/) or [Claude Code](https://code.claude.com/docs/en/skills) loads [one shared skill](../skills/ada-radstack/SKILL.md). The [personalization workflow](personalization.md) can create additional skills in the clinician's account. The local helpers use Python's standard library. The host can send context to its configured service.
 
 ## What happens during dictation
 
 1. Codex can select the skill implicitly. Setup also offers a [marked instruction](../skills/ada-radstack/assets/routing.md) in the active personal [Codex instructions file](https://developers.openai.com/codex/guides/agents-md/). That rule applies to future chats across folders. Higher-priority instructions, product restrictions or disabled skills can affect activation.
-2. On the first draft in a working directory, Codex is instructed to run the installed [helper](../skills/ada-radstack/scripts/profile.py) in read-only mode. It resolves the folder path without reading its contents. It returns language, layout, heading style and diacritics. Later requests in the same folder and conversation can reuse those preferences. Without Python, dictation still works with the stated preferences for that conversation.
+2. The matching personal skill can supply defaults. On the first draft in a working directory, the [helper](../skills/ada-radstack/scripts/profile.py) resolves the folder path without reading its contents. The read-only command `show --saved-only` returns only saved settings. Folder preferences override user preferences. Both take precedence over generated skill defaults. A direct request or supplied layout has priority. Without Python, dictation still works with the stated preferences for that conversation.
 3. The [dictation procedure](../skills/ada-radstack/references/dictation.md) handles fragments, corrections and report comparison. It asks for clarification on unresolved contradictions. These are instructions for a language model. They cannot guarantee detection of an error or erase earlier messages from a conversation. Use a fresh chat for each examination when separation matters.
 
 The [ACR dictation assistant use case](https://www.acr.org/Data-Science-and-Informatics/AI-in-Your-Practice/AI-Use-Cases/Virtual-Transcriptionist-Dictation-Assistant) describes the error types that motivated the text checks. A clinician must compare the draft with the source. Ada has not been clinically validated.
 
 ## Settings and privacy
 
-[Setup](../skills/ada-radstack/references/setup.md) uses clinician-selected fictional examples or blank templates. It can infer a proposed presentation style, pending approval. It cannot learn a clinical vocabulary, reproduce arbitrary custom headings, or infer a protocol from a folder. Give exact one-off formatting instructions for those cases.
+[Setup](../skills/ada-radstack/references/setup.md) offers a style interview with fictional examples or blank templates. The optional [history reader](../skills/ada-radstack/scripts/learn.py) recognizes selected formatting and work requests. Neither route learns a clinical vocabulary or infers a protocol from a folder. Give exact one-off formatting instructions for custom headings.
 
 | Location | Content |
 | --- | --- |
 | `~/.ada-radstack/default.json` | User preferences |
 | `~/.ada-radstack/<hash>.json` | Overrides for one resolved directory, keyed by SHA-256 of its normalized path |
 | Active personal Codex instructions | Optional marked routing rule |
+| User skills for the chosen host | One SKILL.md per approved personal workflow |
 | Project folders | No setup files. Project state is created only on request. |
 
 The hash is a lookup key. Someone with access to the settings can check guesses about the folder name. Use separate OS accounts on shared computers. Store preferences under a trusted home directory. Change one profile at a time. Concurrent edits to one profile can overwrite each other. Moving a folder changes its lookup key. Reusing the same path can reuse an old style.
@@ -39,4 +40,4 @@ The original separate Excel, statistics, research, writing, review, automation a
 
 Ask Ada to change a default or a named folder. It should preview the change before writing. To remove an override, reset that exact directory. Resetting the default leaves folder profiles intact.
 
-For complete removal, ask Ada to remove only its unchanged marked block from the personal Codex instructions before disabling the skill. Review and remove the remaining Ada preference files under `~/.ada-radstack/` if desired. Disable or remove the installed skill using Codex, then start a new chat. Project outputs remain where you saved them.
+For complete removal, ask Ada to remove only its unchanged marked block from the personal Codex instructions if present. Review and remove the remaining Ada preference files under `~/.ada-radstack/` if desired. Remove approved personal skill directories and the installed base skill separately in each host, then start a new chat. Project outputs remain where you saved them.
