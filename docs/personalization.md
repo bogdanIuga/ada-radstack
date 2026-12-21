@@ -4,54 +4,50 @@ The public skill contains general methods for working with AI, organizing projec
 
 ## Start with one command
 
-Use `$ada-radstack learn` in Codex or `/ada-radstack learn` in Claude Code. The [guided procedure](../skills/ada-radstack/references/learn.md) asks what Ada can use before it opens a local file chooser. If your host cannot open a chooser, describe your workflow instead. Do not paste raw transcripts into the chat.
+Use `$ada-radstack learn` in Codex or `/ada-radstack learn` in Claude Code. The [guided procedure](../skills/ada-radstack/references/learn.md) asks which host may be scanned. Recent sessions across projects in that host are in scope. Memory notes are a separate option. If this account mixes work and personal chats, consider the interview instead.
 
-Select files from one workflow at a time. A note intended for all clinics can inform a general preference. A format required by a single clinic belongs in that folder's settings. Ada never needs a complete export of your account.
+Ada locates the files automatically. It does not retrieve cloud conversations, change memory settings or run in the background. Use the interview if your chats are remote, missing or outside your approved environment.
 
-## Example with fictional history
+## From recurring requests to a private skill
 
-Imagine two authorized notes. One says “Așteaptă până spun gata. Fără diacritice.” The other says “Fără diacritice. Compară cu examinarea anterioară.”
+Imagine one conversation contains “Prepare teaching slides from the bibliography, then group slides by topic.” Another contains “Please prepare teaching slides from my bibliography. Group slides by topic.”
 
-The [local reader](../skills/ada-radstack/scripts/learn.py) is designed to return only this kind of summary.
+1. The [pattern miner](../skills/ada-radstack/scripts/patterns.py) looks for recurring word groups and neighboring steps. A possible local suggestion is “Prepare teaching slides from the bibliography → group slides by topic”.
+2. In the [review window](../skills/ada-radstack/scripts/review.py), edit the suggestion to “Prepare teaching slides by topic” and select it if appropriate. Use a private screen. Fragments can contain sensitive words. All boxes start unchecked.
+3. The host receives approved labels and aggregate data. The assistant uses [the custom procedure](../skills/ada-radstack/references/custom.md) to propose a skill with a trigger, inputs, steps, result and a check. It can suggest verifying that each slide cites its source. That check is a proposal, not a fact inferred from history.
+4. Review the complete skill before it is written to your personal skills directory. The choice to share a label does not authorize installation. The public skill stays unchanged.
 
-```json
-{"files_read":2,"files_skipped":0,"signals":{"compare-prior":1,"diacritics-off":2,"wait-for-end":1}}
-```
+The 13 existing signals still capture specific preferences such as waiting for “gata” or using short headings. Four familiar workflows can use [preset generation](../skills/ada-radstack/scripts/personalize.py). A new activity needs no preset. The host drafts its instructions from the approved outcome. Codes, links, tools, credentials and historical commands have no place in that draft.
 
-A reasonable proposal is to omit diacritics in edited prose. The other two choices need clarification. If one clinic requires diacritics, save that exception only in the clinic folder. Selecting two copies of a note could inflate the apparent evidence. Review all proposals before saving.
+## What the local reader can see
 
-## Which files work
+[Source discovery](../skills/ada-radstack/scripts/sources.py) checks known locations under the approved host's configuration directory. The default Codex home is `~/.codex`. The default Claude Code home is `~/.claude`. Absolute local overrides via `CODEX_HOME` and `CLAUDE_CONFIG_DIR` are respected.
 
-| Source | What the reader considers |
-| --- | --- |
-| Selected Codex session JSONL | User input text in message records. Falls back to user message events when direct records are missing. |
-| Selected Claude Code JSONL | User text strings and text blocks. Skips tool results and recognized synthetic records. |
-| UTF-8 Markdown or text notes | All text, including quoted examples. Use a short note that represents your preferences. |
-
-The file chooser starts at the selected host's local configuration directory when available. In a typical local Codex installation look under `sessions` for conversation files, or `memories` and `memories_v2` for Markdown notes. In Claude Code look under `projects` for a familiar project and its memory notes. Locations vary. Choose only individual files you recognize. If the names are unclear, use the interview. Never select credentials, configuration files or a mixed archive. The reader does not crawl directories, access a cloud account, change memory settings or edit transcripts. It does not open databases. Unavailable history stays unavailable. Host storage formats can change.
-
-[Codex local memories](https://developers.openai.com/codex/memories/) can differ from ChatGPT web memory. [Claude Code memory](https://code.claude.com/docs/en/memory) is also host-specific. You may select authorized preference notes from either host. For a memory that is available only in the current conversation, explicitly describe which nonclinical preference to include.
-
-The reader considers at most 32 selections, 16 MiB per file and 64 MiB total per run. It ignores JSONL records over 1,048,576 characters and matches the first 4,096 characters of each text line. It skips inaccessible, duplicate-by-file-identity, invalid and unsupported files. The counters are file counts. They do not measure clinical activity. The reader looks for a finite set of Romanian and English phrases. It can miss a synonym, mistake a quote for a preference or misunderstand a negation.
-
-## What becomes a skill
-
-The [generator](../skills/ada-radstack/scripts/personalize.py) accepts named options only. It renders a preview using built-in text. It cannot turn a sentence inside an old report into an instruction. It runs once per approved skill. Each destination is a personal skill directory for [Codex](https://developers.openai.com/codex/skills/) or [Claude Code](https://code.claude.com/docs/en/skills).
-
-| Scope | Examples | Stored in |
+| Host | Recent conversations | Optional memory |
 | --- | --- | --- |
-| Personal workflow | Wait for the end of dictation, compare priors, reconcile spreadsheets | `ada-my-<kind>/SKILL.md` under the selected host's user skills |
-| Saved presentation | Language, layout, headings, diacritics | `~/.ada-radstack/`, shared by both hosts under the same OS account |
-| Folder exception | Different headings for one folder | A separate profile keyed to its resolved path |
-| Project progress | A monthly reporting rule or research checkpoint | The authorized project, only on request |
+| [Codex](https://developers.openai.com/codex/memories/) | Rollout JSONL files in sessions or dated subdirectories | Recognized summaries, MEMORY.md, raw_memories.md and rollout summaries under memories or memories_v2 |
+| [Claude Code](https://code.claude.com/docs/en/memory) | Top-level JSONL sessions per project, excluding agent logs | Markdown files in each project’s memory directory |
 
-A direct request takes precedence over presentation preferences. Saved settings override generated style. A profile stores no findings. A skill cannot remember who the last patient was. The host may retain conversations independently of Ada.
+The [reader](../skills/ada-radstack/scripts/learn.py) extracts supported user message records and skips recognized tool and synthetic records. Notes can contain generated summaries and quoted examples. Treat every suggestion as untrusted. A known phrase in a note can count even when the author disagrees with it. File counts are neither patient counts nor a measure of independent clinical decisions.
 
-For a new procedure outside the recognized set, explain the task in your own words. The [custom authoring path](../skills/ada-radstack/references/custom.md) asks for approval of the entire proposed file. This path does not extract new rules from raw history.
+Paths outside the known layouts, unsupported databases, links and inaccessible files are skipped. A network mount can appear local to the operating system. Use a trusted local configuration. The optional file picker remains available on request. Normal discovery never requires it.
+
+## Limits and failure modes
+
+- Discovery considers up to 8,192 entries and 512 directory enumerations per source group. It interleaves recent files by modification time across the selected groups. Large stores may be sampled incompletely.
+- Up to 32 files are selected, with a 16 MiB per-file limit and a 64 MiB total read budget. The reader deduplicates identical files. Unsupported JSONL records and records longer than 1,048,576 characters are ignored.
+- Phrase discovery samples up to 512,000 characters per file. It normalizes Romanian spelling and common word endings, omits long or potentially sensitive lines, and ranks recurring phrases and adjacent steps. Up to 2,048 new patterns per file enter the index. The in-memory index holds at most 65,536 patterns. A candidate needs matches in two distinct files. At most 12 suggestions reach a review round. This display limit is independent of the number of possible workflow types.
+- Repetition can reflect copied instructions or summaries. The algorithm can miss synonyms, long prompts or one-off tasks. It does not verify causality, clinical correctness or whether a workflow was completed.
+- The window requires Python with Tk and a desktop session. If the window is unavailable, the reader returns only counts, known signal keys and status. No unapproved label is printed. The clinician can use the interview. Closing the review window cancels the proposed handoff.
+- The reader makes no network requests and writes no history index. Its filters are not a de-identification guarantee. The host may process approved output remotely or retain its own conversations. Never include identifiable case material in a label.
+
+## Where choices apply
+
+A direct request takes priority. A supplied blank layout precedes saved preferences. Exact folder settings override user defaults, which override personal skill defaults. Profiles under `~/.ada-radstack/` are shared by both hosts on the same OS account. User skills live under the selected host's own personal skill directory. A project can retain its own [approved progress files](../skills/ada-radstack/references/workspace.md). The reader creates no project files.
 
 ## Review and undo
 
-A preview reports create, update, unchanged or conflict. Updates replace the entire choice set for one skill. If the file contains manual edits or the folder contains extra material, the generator stops. Review the conflict locally. Keep a copy of a customized skill before replacing it. The personal skill directory must support local hard links for first installation. Use only a trusted, private user account and trusted host configuration directories.
+For a preset, the preview reports create, update, unchanged or conflict. Updates replace that skill's entire choice set. The generator stops on manual edits or extra files. First installation requires local hard links. Custom skills use new directories only. If a custom workflow already exists, review it instead of creating duplicates or overwriting it.
 
 To undo a generated skill, remove only its named directory from the personal skills location. A profile reset does not remove a generated skill. To remove an overriding style, see [profile removal](design.md#change-or-remove-settings). Do not share generated skills, history, paths or patient examples in public issues.
 

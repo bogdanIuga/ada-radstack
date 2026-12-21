@@ -12,7 +12,7 @@ The [ACR dictation assistant use case](https://www.acr.org/Data-Science-and-Info
 
 ## Settings and privacy
 
-[Setup](../skills/ada-radstack/references/setup.md) offers a style interview with fictional examples or blank templates. The optional [history reader](../skills/ada-radstack/scripts/learn.py) recognizes selected formatting and work requests. Neither route learns a clinical vocabulary or infers a protocol from a folder. Give exact one-off formatting instructions for custom headings.
+[Setup](../skills/ada-radstack/references/setup.md) offers a style interview with fictional examples or blank templates. With approval, [automatic discovery](personalization.md) locates recent local history and identifies recurring requests. The clinician chooses any new labels to share, then reviews the proposed skills. Neither route infers a clinical protocol from a folder. Give exact one-off formatting instructions for custom headings.
 
 | Location | Content |
 | --- | --- |
@@ -24,7 +24,7 @@ The [ACR dictation assistant use case](https://www.acr.org/Data-Science-and-Info
 
 The hash is a lookup key. Someone with access to the settings can check guesses about the folder name. Use separate OS accounts on shared computers. Store preferences under a trusted home directory. Change one profile at a time. Concurrent edits to one profile can overwrite each other. Moving a folder changes its lookup key. Reusing the same path can reuse an old style.
 
-The helper accepts a fixed set of choices and writes no report text. This does not control Codex chat history, operating system logs, shell history, organization retention or file sync. Avoid sensitive paths and never send clinical content as command arguments. This repository should only contain software, documentation and synthetic examples.
+The profile helper accepts a fixed set of formatting choices. The history reader can return new labels only after local review. Neither tool controls host chat history, operating system logs, shell history, organization retention or file sync. Avoid sensitive paths and never send clinical content as command arguments. This repository should only contain software, documentation and synthetic examples.
 
 ## Design choices
 

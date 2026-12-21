@@ -2,17 +2,13 @@
 
 [English](../README.md) · [Selecția celor cinci skill-uri](related-skills.md)
 
-Dictezi în Codex sau Claude Code cu instrumentul pe care îl folosești deja. Ada lucrează pe textul transcris. Îți întoarce o ciornă pentru verificare. Dacă găsește o contradicție importantă, îți cere să o clarifici.
+Ada caută activitățile care se repetă în conversațiile tale din Codex sau Claude Code. Îți propune skill-uri personale pe care le poți folosi apoi în limbaj obișnuit. Pentru dictare folosești în continuare instrumentul tău de transcriere.
 
 **Începe cu un exemplu fictiv.** Folosește date reale numai într-un mediu aprobat de instituție pentru aceste date. Aplicația poate procesa mesajele la distanță. Tu verifici și semnezi raportul în sistemul clinic. Ada nu interpretează imagini și nu transmite rezultate.
 
 ## Prima utilizare
 
-1. Copiază folderul [ada-radstack](../skills/ada-radstack) din versiunea dorită în `~/.agents/skills/` pentru Codex sau în `~/.claude/skills/` pentru Claude Code. Pentru versiunea de pe ramura principală poți folosi și instalatorul Codex.
-
-   ```text
-   $skill-installer https://github.com/bogdanIuga/ada-radstack/tree/main/skills/ada-radstack
-   ```
+1. Descarcă arhiva ramurii dorite și copiază folderul [ada-radstack](../skills/ada-radstack) în `~/.agents/skills/` pentru Codex sau în `~/.claude/skills/` pentru Claude Code. Analiza locală folosește Python 3.10 sau mai nou, cu Tk pentru fereastra de selecție.
 
 2. Dacă Ada nu apare, repornește aplicația. Deschide unul dintre folderele tale. În Codex scrie comanda de mai jos. În Claude Code folosește `/ada-radstack learn`.
 
@@ -20,15 +16,15 @@ Dictezi în Codex sau Claude Code cu instrumentul pe care îl folosești deja. A
    $ada-radstack learn
    ```
 
-3. Alege fișierele tale de istoric local sau notițele despre stil pe care ai voie să le folosești. Poți refuza accesul și descrie tu cum lucrezi. Analiza locală caută expresii în română și engleză. În chat ajung categoriile detectate și numărul de fișiere în care apar. Nu încărca fișierele de istoric în chat.
-4. Verifică propunerile. De exemplu, dacă spui des „așteaptă până spun gata” și „fără diacritice”, Ada poate propune un skill personal pentru dictare. Dacă mai ceri comparații cu investigația anterioară, poate propune un al doilea skill pentru verificări. Alegi ce se instalează.
+3. Alege aplicația în care dorești să caute Ada. Poți aproba ambele aplicații și, separat, includerea notițelor de memorie. Analiza acoperă conversații recente din mai multe proiecte. Ada găsește fișierele. Poți alege și configurarea fără istoric.
+4. Dacă apar propuneri noi, verifică-le în fereastra locală. Debifează sau redenumește orice conține nume ori date medicale. Inițial, toate căsuțele sunt goale. Doar denumirile bifate și frecvențele ajung în chat. Verifică apoi skill-urile propuse și alege ce se instalează.
 5. Pentru excepții, folosește `$ada-radstack setup` sau `/ada-radstack setup`. De exemplu, „În acest folder vreau text cursiv, fără titluri.” În Codex poți aproba [o regulă scurtă](../skills/ada-radstack/assets/routing.md) pentru activare în toate proiectele. Începe o conversație nouă. Dacă o dictare nu e recunoscută, apelează explicit skill-ul.
 
-Analiza și instalarea automată folosesc Python 3.10 sau mai nou. Selectorul de fișiere folosește Tk. Preferințele salvate pentru folderul exact au prioritate. Un subfolder nou folosește stilul general. Ada nu monitorizează contul, nu caută singură în arhiva cu rezultate și nu învață în fundal. Repetă comanda `learn` pentru o actualizare. [Formate și limite](personalization.md).
+### Exemplu fictiv
 
-### Ce fișiere aleg?
+În mai multe conversații, ceri „Pregătește prezentarea din bibliografie, apoi grupează slide-urile după temă”. Ada poate observa acești doi pași și îți poate propune un skill pentru prezentări didactice. Asistentul redactează procedura, iar tu poți corecta rezultatul dorit înainte de instalare.
 
-În selector, caută notițe proprii despre preferințe sau conversații recunoscute. În Codex, pot fi în `sessions`, `memories` sau `memories_v2`. În Claude Code caută proiectul relevant în `projects`. Poziția acestor directoare depinde de instalare. Alege fișiere individuale `.jsonl`, `.md` sau `.txt`. Dacă nu recunoști fișierele, renunță la selecție și folosește interviul din `setup`.
+Un tipar repetat poate fi doar o coincidență. Verifică denumirile pe un ecran privat. Dacă fereastra nu se poate deschide, propunerile noi rămân ascunse. Poți folosi interviul din `setup`. Ada nu monitorizează contul în fundal. Repetă `learn` pentru o nouă analiză. [Formate și limite](personalization.md).
 
 ## În timpul lucrului
 

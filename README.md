@@ -2,19 +2,15 @@
 
 [În română](docs/ro.md) · [Setup and privacy](docs/design.md) · [Five related skills](docs/related-skills.md)
 
-A shared skill for **Codex and Claude Code** that turns a radiologist's recurring work habits into personal skills. Choose local history or describe your workflow. Review the suggestions, then keep dictating with your existing speech-to-text tool. Each folder can retain its own report style.
+A skill for **Codex and Claude Code** that discovers recurring radiology workflows and drafts personal skills. Start with one command. Ada locates recent local conversations for the hosts you approve. You can review suggestions without looking for files or exporting chat logs.
 
 **Preview for clinician review.** Start with fictional examples. Use clinical material only in an environment authorized for that data. The host may process input remotely. Ada does not capture audio, read images, verify diagnoses, sign reports or connect to a medical record system.
 
 ## Install once
 
-In Codex, open the revision you want to install on GitHub, copy the URL of its [skill folder](skills/ada-radstack) and give it to the installer. For the main branch after this feature lands, use the following command.
+To install this revision, download the repository ZIP from the current branch and extract the [ada-radstack folder](skills/ada-radstack). Place the folder in the personal skills location for your host.
 
-```text
-$skill-installer https://github.com/bogdanIuga/ada-radstack/tree/main/skills/ada-radstack
-```
-
-Alternatively, copy the [ada-radstack folder](skills/ada-radstack) from this revision to the matching personal skill directory below. Use one installation method per host. The local helpers require Python 3.10 or later. The optional file chooser uses Tk. Restart the host if the skill is missing.
+Use Python 3.10 or later with Tk for the local review window. Restart the host if the skill is missing. For the main branch after merge, you can also ask Codex to run `$skill-installer https://github.com/bogdanIuga/ada-radstack/tree/main/skills/ada-radstack`.
 
 | Host | Personal skill folder | Start learning | Interview or profile setup |
 | --- | --- | --- | --- |
@@ -23,19 +19,14 @@ Alternatively, copy the [ada-radstack folder](skills/ada-radstack) from this rev
 
 ## Create your personal skills
 
-1. Start learning in a folder you use. Select your own authorized local history files or preference notes. You can skip file access entirely.
-2. The local reader counts recognized requests in Romanian and English. The chat receives categories and file counts. It can suggest preferences such as waiting for “gata” before drafting or separating current and prior measurements during review.
-3. Review the proposed skills and a fictional example. Confirm which ones to create. Personal skills are installed under your account, outside this repository.
-4. Start a new conversation and work normally. Run learning again only when you want to revise your skills.
+1. Run **learn**. Approve the active host, or both hosts, for a one-time scan of recent conversations across projects. Local memory notes are optional.
+2. Ada looks for related phrases and steps repeated across distinct files. A local window lets you rename, select or reject suggestions. No label is selected initially. Only approved labels and aggregate counts can reach the assistant through the reader.
+3. The assistant drafts a new skill for each distinct outcome. Review the proposed steps, scope and destination, then decide which skills to install.
+4. Start a fresh conversation and work normally. No history scan runs during dictation. Ask Ada to learn again to update your choices.
 
-| Personal skill | What it can capture |
-| --- | --- |
-| `ada-my-dictation` | Structure, headings, diacritics and when to start drafting |
-| `ada-my-review` | Source checks and comparisons with a prior examination |
-| `ada-my-excel` | Reconciliation of worklist exports |
-| `ada-my-literature` | Evidence tables with verifiable sources |
+For example, repeated requests to turn a bibliography into a slide outline and group slides by topic can lead to a proposed `ada-my-teaching-slides` skill. The name and procedure are drafted for you. This workflow needs no entry in a fixed catalog.
 
-See [history formats, privacy and limitations](docs/personalization.md). These are optional skills. Normal dictation never starts a history scan.
+Ada keeps four presets for familiar requests including dictation, prior comparisons, spreadsheet reconciliation and literature tables. It can also [draft other skills](skills/ada-radstack/references/custom.md) from the activities you approve. See [recognition limits and privacy](docs/personalization.md) before using history on a shared device.
 
 ## Set a folder exception
 
