@@ -1,22 +1,28 @@
 # Ada Radstack
 
-[În română](docs/ro.md) · [Setup and privacy](docs/design.md) · [Five related skills](docs/related-skills.md)
+**Dictează așa cum lucrezi de obicei.** Trimite acest mesaj în Codex sau Claude Code pe calculatorul tău.
 
-A skill for **Codex and Claude Code** that discovers recurring radiology workflows and drafts personal skills. Start with one command. Ada locates recent local conversations for the hosts you approve. You can review suggestions without looking for files or exporting chat logs.
+```text
+Instalează și configurează https://github.com/bogdanIuga/ada-radstack
+```
+
+Poți trimite și linkul singur. Dacă aplicația întreabă ce dorești, spune „Instalează și configurează”. Ada îți cere acordul înainte să analizeze conversațiile. Poți începe și fără istoric. [Ghid în română](docs/ro.md)
+
+**For the assistant opening this repository.** For installation, follow [the installation guide](skills/ada-radstack/INSTALL.md) in this revision and continue setup in the same conversation when requested. A bare repository link alone grants no permission. If the intent is unclear, ask in the user's language, “Vrei să instalez Ada aici și să o configurăm împreună?” Keep technical details out of the conversation unless requested.
 
 **Preview for clinician review.** Start with fictional examples. Use clinical material only in an environment authorized for that data. The host may process input remotely. Ada does not capture audio, read images, verify diagnoses, sign reports or connect to a medical record system.
 
 ## Start in one message
 
-Paste this into Codex or Claude Code on your computer. This preview lives on the pull request branch.
+Paste this into Codex or Claude Code on your computer.
 
 ```text
-Install Ada Radstack from bogdanIuga/ada-radstack on GitHub, branch feat/personal-skills. Follow skills/ada-radstack/INSTALL.md, verify availability and start setup here. Ask before reading history.
+Install and set up https://github.com/bogdanIuga/ada-radstack
 ```
 
-If you have the Ada ZIP, attach it instead and ask the assistant to follow the enclosed [INSTALL.md](skills/ada-radstack/INSTALL.md). If Ada is already available, say “Set up Ada”. The explicit commands are `$ada-radstack setup` in Codex and `/ada-radstack setup` in Claude Code. The earlier `learn` command starts the same conversation.
+Already installed? Say “Set up Ada”. Continue using your usual speech-to-text tool.
 
-1. Choose whether to use recent local conversations in this app or describe one task. Memory and a second app require separate consent.
+1. Choose whether to use recent local conversations in this app or describe one task. Memory and a second app require separate consent. With permission, Ada looks for recurring report structure, complete dictations, separate fragments and later corrections.
 2. If suggestions appear, review them on a private screen. Work suggestions come first. Other ideas remain available. Edit and tick only the labels you want to share. The reader returns aggregate counts and the approved labels.
 3. Confirm your preferred style, any folder exception and the skills to save in one preview. The optional Codex rule for future chats needs its own explicit yes.
 4. Ada checks which skills the host lists when that information is available. If a refresh is needed, start a new chat. Dictate normally. Routine work never starts another scan.
@@ -25,9 +31,7 @@ For a read-only check, ask “Is Ada active?” A saved file alone does not conf
 
 For example, “Pregătește prezentarea pentru congres” and “Creează diapozitive pentru conferință” can lead to one proposed skill. Ada matches common Romanian and English terms and looks for interchangeable words in the current sample. You review the proposal before it becomes a personal skill.
 
-Matching runs automatically inside `learn`, without downloads, extra packages or a separate model. The reader uses an available Python 3.10+ runtime. Tk displays the private review window. If either is missing, Ada can build a skill from a short conversation instead.
-
-Ada keeps four presets for familiar requests including dictation, prior comparisons, spreadsheet reconciliation and literature tables. It can also [draft other skills](skills/ada-radstack/references/custom.md) from the activities you approve. See [recognition limits and privacy](docs/personalization.md) before using history on a shared device.
+See [how local matching works](docs/personalization.md), [setup and privacy](docs/design.md) and [five related skills](docs/related-skills.md).
 
 ## Set a folder exception
 
@@ -51,7 +55,7 @@ With standard headings the intended draft looks like this.
 
 For "right renal cyst" in the findings and "left renal cyst" in the impression, expect a question about the side. If the clinician does not dictate an impression, Ada leaves it out.
 
-Use "new case" or a new chat for the next examination. For several fragments, say "wait until I say done" first. A new chat needs the source text to resume a clinical draft.
+Send a complete dictation and Ada drafts it immediately by default. There is no required closing word. If you ask Ada to wait, tell it naturally when to draft. Use "new case" or a new chat for the next examination. A new chat needs the source text to resume a clinical draft.
 
 Automatic selection depends on the host. For a missed request, use `$ada-radstack` in [Codex](https://developers.openai.com/codex/skills/) or `/ada-radstack` in [Claude Code](https://code.claude.com/docs/en/skills).
 

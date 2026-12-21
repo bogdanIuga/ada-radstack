@@ -8,20 +8,26 @@ Ada caută activitățile care se repetă în conversațiile tale din Codex sau 
 
 ## Începe cu un mesaj
 
-Trimite acest mesaj în Codex sau Claude Code pe calculatorul pe care lucrezi.
+Trimite linkul proiectului în Codex sau Claude Code. Ca să începi direct, poți scrie
 
 ```text
-Instalează Ada Radstack de pe GitHub din bogdanIuga/ada-radstack, ramura feat/personal-skills. Urmează skills/ada-radstack/INSTALL.md, verifică dacă Ada e disponibilă și începe configurarea aici. Întreabă-mă înainte să citești istoricul.
+Instalează și configurează https://github.com/bogdanIuga/ada-radstack
 ```
 
-Dacă ai arhiva ZIP, o poți atașa și scrie „Instalează Ada din arhivă conform INSTALL.md și începe configurarea”. Dacă ai deja Ada, spune „Configurează Ada”. Poți folosi și `$ada-radstack setup` în Codex sau `/ada-radstack setup` în Claude Code. Comanda `learn` deschide aceeași conversație.
+Dacă ai trimis doar linkul, confirmă că dorești instalarea și configurarea. Dacă ai deja Ada, spune „Configurează Ada”.
 
 1. **Alege sursa.** Poți permite o singură analiză a conversațiilor recente din proiectele aplicației curente sau poți descrie o activitate, fără istoric. Memoria și a doua aplicație se includ numai la cererea ta.
 2. **Alege activitățile.** Dacă apar propuneri, verifică-le pe un ecran privat. Cele de lucru au prioritate. Celelalte rămân accesibile în „Alte idei”. Nimic nu e bifat automat. Elimină numele și informațiile medicale înainte de a trimite selecția. În chat ajung frecvențele și doar denumirile bifate.
-3. **Confirmă ce vrei să păstrezi.** Poți spune „De obicei folosesc secțiuni fără diacritice. Doar aici vreau text cursiv cu diacritice”. În aceeași propunere poți aproba separat [regula Codex](../skills/ada-radstack/assets/routing.md) pentru conversațiile viitoare din toate proiectele.
+3. **Confirmă stilul propus.** Dacă vede un tipar, Ada îți spune ce a observat și cum ar redacta. Îl poți corecta în aceeași replică. De exemplu, „De obicei folosesc secțiuni fără diacritice. Doar aici vreau text cursiv cu diacritice”. Poți aproba separat folosirea automată în conversațiile viitoare din toate proiectele Codex.
 4. **Dictează ca de obicei.** Ada verifică dacă apare în lista aplicației, când aceasta este accesibilă. Poate fi necesară o conversație nouă. Dictarea nu declanșează o nouă analiză a istoricului.
 
-Dacă ai dubii, întreabă „Este Ada activă?”. Verificarea nu schimbă configurarea. Dacă aplicația nu recunoaște o dictare, scrie `$ada-radstack` sau `/ada-radstack` înaintea ei.
+Dacă ai dubii, întreabă „Este Ada activă?”. Verificarea nu schimbă configurarea.
+
+## Cum îți recunoaște stilul
+
+Nu trebuie să închei dictarea cu un anumit cuvânt. Dacă trimiți raportul complet, Ada îl redactează imediat. Dacă revii cu o rectificare, o aplică rezultatului curent. Dacă preferi să dictezi în fragmente, poți cere să aștepte până îi spui să redacteze.
+
+Cu acordul tău, Ada caută în conversații indicii despre cum dictezi și cum structurezi rezultatele. Dacă obiceiurile diferă sau nu are suficiente exemple, îți cere doar ce mai trebuie lămurit. În lipsa istoricului, poți descrie cum lucrezi într-o singură frază.
 
 ### Exemplu fictiv
 
@@ -29,13 +35,13 @@ Dacă ai dubii, întreabă „Este Ada activă?”. Verificarea nu schimbă conf
 
 Recunoașterea formulărilor echivalente pornește automat. Nu ai de ales un model sau de configurat un serviciu. Asocierile găsite în istoric rămân în memorie doar pe durata analizei. Se păstrează skill-urile pe care le aprobi.
 
-Analiza istoricului folosește Python 3.10 sau mai nou, dacă este disponibil. Fereastra de verificare folosește Tk. Dacă nu se deschide, denumirile rămân private. Dacă lipsește Python, Ada îți propune să descrii o activitate într-o conversație scurtă. Nu îți cere să instalezi nimic. [Formate și limite](personalization.md).
+În cazul în care analiza locală nu este disponibilă, poți continua prin conversație. [Formate și limite](personalization.md).
 
 ## În timpul lucrului
 
 | Ce spui | Ce ar trebui să se întâmple |
 | --- | --- |
-| „Dictez în mai multe părți. Așteaptă până spun gata.” | Ada așteaptă finalul dictării în aceeași conversație. |
+| „Dictez în mai multe părți. Așteaptă să termin.” | Ada așteaptă. Îi poți spune apoi „Poți redacta acum”. |
 | „Rectific, 4,5 mm în loc de 5 mm la nodulul descris.” | Corectează doar valoarea indicată, dacă referința e clară. |
 | „Verifică doar concordanța dintre descriere și concluzii.” | Semnalează diferențele, păstrând textul original. |
 | „Caz nou.” | Începe un rezultat separat. Pentru separare mai clară, deschide un chat nou. |

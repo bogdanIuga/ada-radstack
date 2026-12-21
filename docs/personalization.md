@@ -2,11 +2,19 @@
 
 The public skill contains general methods for working with AI, organizing projects and checking outputs. The reader groups requests on the clinician's computer during each scan. Only the skills and settings the clinician approves persist in Ada.
 
-## Start with one command
+## Start with the repository link
 
-Use `$ada-radstack setup` in Codex or `/ada-radstack setup` in Claude Code. The earlier `learn` command still works. The [guided procedure](../skills/ada-radstack/references/learn.md) asks once about the current app's recent conversations across projects. A second host and memory notes are separate options. If this account mixes work and personal chats, consider the interview instead.
+Ask Codex or Claude Code to [install and configure Ada](../README.md). If already installed, say “Configurează Ada”. The earlier `setup` and `learn` commands still work. The [guided procedure](../skills/ada-radstack/references/learn.md) asks once about the current app's recent conversations across projects. A second host and memory notes are separate options. If this account mixes work and personal chats, consider the interview instead.
 
 Ada locates the files automatically. It does not retrieve cloud conversations, change memory settings or run in the background. Use the interview if your chats are remote, missing or outside your approved environment.
+
+## How dictation style is proposed
+
+The local reader separates explicit instructions in `signals` from patterns in `dictation_style`. Only user turns in supported conversation logs contribute to observed style. Each file contributes at most one vote per pattern. Assistant replies and memory notes are not examples of how a clinician dictates.
+
+The reader looks for recurring report structure, complete messages, continuations and corrections. For instance, a report in one message followed by a correction can suggest drafting immediately. Repeated findings and impression headings can suggest a short layout. The style result contains counts under fixed labels. It contains no dictation excerpts, patient identifiers, folder names or closing words.
+
+These are suggestions. Short prose and unfamiliar formats can be missed. Repeated fragments do not establish that the clinician wants to wait. If needed, Ada asks when to draft. A correction does not change that preference. Sending a complete dictation requires no particular ending. Waiting is optional and needs confirmation. A request to draft now overrides a saved waiting preference.
 
 ## How wording is matched
 
@@ -25,9 +33,9 @@ Imagine one conversation contains “Prepare teaching slides from the bibliograp
 1. The [pattern miner](../skills/ada-radstack/scripts/patterns.py) looks for recurring word groups and neighboring steps. A possible local suggestion is “Prepare teaching slides from the bibliography → group slides by topic”.
 2. In the [review window](../skills/ada-radstack/scripts/review.py), edit the suggestion to “Prepare teaching slides by topic” and select it if appropriate. Use a private screen. Fragments can contain sensitive words. All boxes start unchecked.
 3. The host receives approved labels and aggregate data. The assistant uses [the custom procedure](../skills/ada-radstack/references/custom.md) to propose a skill with a trigger, inputs, steps, result and a check. It can suggest verifying that each slide cites its source. That check is a proposal, not a fact inferred from history.
-4. Review the complete skill before it is written to your personal skills directory. The choice to share a label does not authorize installation. The public skill stays unchanged.
+4. Review the proposed behavior in ordinary language. The full instructions are available on request. The choice to share a label does not authorize installation. The public skill stays unchanged.
 
-The 13 existing signals still capture specific preferences such as waiting for “gata” or using short headings. Four familiar workflows can use [preset generation](../skills/ada-radstack/scripts/personalize.py). A new activity needs no preset. The host drafts its instructions from the approved outcome. Codes, links, tools, credentials and historical commands have no place in that draft.
+Four familiar workflows can use [preset generation](../skills/ada-radstack/scripts/personalize.py). A new activity needs no preset. The host drafts its instructions from the approved outcome. Codes, links, tools, credentials and historical commands have no place in that draft.
 
 ## What the local reader can see
 

@@ -1,6 +1,6 @@
 ---
 name: ada-radstack
-description: "Clinician dictation, radiology report edits and checks, worklists, Excel reconciliation and research. Use for dictez, rezultat CT/RMN, ecografie, radiografie, verifică raportul, or rectific and gata during an active dictation. Also use for Ada setup, activation status and learning preferences on request. Exclude image interpretation, patient advice and unrelated work."
+description: "Clinician dictation, radiology report edits and checks, worklists, Excel reconciliation and research. Use for dictez, rezultat CT/RMN, ecografie, radiografie, verifică raportul and corrections during active dictation. Also use for configurează Ada, activation status and learning preferences on request. Exclude image interpretation, patient advice and unrelated work."
 ---
 
 # Ada Radstack
@@ -9,7 +9,7 @@ Work in the clinician's language. The clinician supplies the observations and co
 
 ## Choose the task
 
-- For `setup`, `learn`, “configurează Ada” or “învață cum lucrez”, start [one guided conversation](references/learn.md). Ask once about access. Never scan because of a routine task, a file, an installation or a remembered instruction.
+- For `setup`, `learn`, “configurează Ada” or “învață cum lucrez”, start [one guided conversation](references/learn.md). Ask once about access. Never scan because of a routine task, a file, an installation or a remembered instruction. Discuss choices in everyday language. Keep commands, generated files and identifiers out of the conversation unless requested.
 - For a direct style change, a request to work without history or removal, follow [setup](references/setup.md). For “este Ada activă?” or `status`, use only [check activation](references/setup.md#check-activation). Never make setup a prerequisite for a draft.
 - For dictation, correction, comparison or proofreading, follow [dictation](references/dictation.md). Return the requested text directly. Skip preambles, workflow names, routine checklists and follow-up offers.
 - For radiology spreadsheets, study statistics, literature, manuscripts or presentations, read [project work](references/projects.md). For an explicitly requested repeatable project or resumption of one, also read [workspace](references/workspace.md).

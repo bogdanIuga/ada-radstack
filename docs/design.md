@@ -4,7 +4,7 @@
 
 ## Installation and availability
 
-[Installation](../skills/ada-radstack/INSTALL.md) uses the current host's personal skill location. A Codex base installed by the skill installer under `CODEX_HOME/skills` keeps new presets there. A manual install in `~/.agents/skills` uses that location. A collision in the other root stops the write. Claude Code uses `CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`. A shared history scan does not install in both hosts.
+[Installation](../skills/ada-radstack/INSTALL.md) starts at the repository link. The assistant resolves the skill folder and revision. It uses the Codex installer and keeps new presets beside the base in `CODEX_HOME/skills`. Existing personal installations in `~/.agents/skills` stay there. A collision in the other root stops the write. Claude Code uses `CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`. A shared history scan does not install in both hosts.
 
 On Windows a first write renames a completed temporary file without replacing an existing destination. Other platforms use a hard link for exclusive creation. The generator distinguishes a conflicting destination from a permission denial or another I/O error. Regenerating an unchanged skill leaves it intact.
 
