@@ -6,19 +6,22 @@ Ada caută activitățile care se repetă în conversațiile tale din Codex sau 
 
 **Începe cu un exemplu fictiv.** Folosește date reale numai într-un mediu aprobat de instituție pentru aceste date. Aplicația poate procesa mesajele la distanță. Tu verifici și semnezi raportul în sistemul clinic. Ada nu interpretează imagini și nu transmite rezultate.
 
-## Prima utilizare
+## Începe cu un mesaj
 
-1. Descarcă arhiva ramurii dorite și copiază folderul [ada-radstack](../skills/ada-radstack) în `~/.agents/skills/` pentru Codex sau în `~/.claude/skills/` pentru Claude Code.
+Trimite acest mesaj în Codex sau Claude Code pe calculatorul pe care lucrezi.
 
-2. Dacă Ada nu apare, repornește aplicația. Deschide unul dintre folderele tale. În Codex scrie comanda de mai jos. În Claude Code folosește `/ada-radstack learn`.
+```text
+Instalează Ada Radstack de pe GitHub din bogdanIuga/ada-radstack, ramura feat/personal-skills. Urmează skills/ada-radstack/INSTALL.md, verifică dacă Ada e disponibilă și începe configurarea aici. Întreabă-mă înainte să citești istoricul.
+```
 
-   ```text
-   $ada-radstack learn
-   ```
+Dacă ai arhiva ZIP, o poți atașa și scrie „Instalează Ada din arhivă conform INSTALL.md și începe configurarea”. Dacă ai deja Ada, spune „Configurează Ada”. Poți folosi și `$ada-radstack setup` în Codex sau `/ada-radstack setup` în Claude Code. Comanda `learn` deschide aceeași conversație.
 
-3. Alege aplicația în care dorești să caute Ada. Poți aproba ambele aplicații și, separat, includerea notițelor de memorie. Analiza acoperă conversații recente din mai multe proiecte. Ada găsește fișierele. Poți alege și configurarea fără istoric.
-4. Dacă apar propuneri noi, verifică-le în fereastra locală. Debifează sau redenumește orice conține nume ori date medicale. Inițial, toate căsuțele sunt goale. Doar denumirile bifate și frecvențele ajung în chat. Verifică apoi skill-urile propuse și alege ce se instalează.
-5. Pentru excepții, folosește `$ada-radstack setup` sau `/ada-radstack setup`. De exemplu, „În acest folder vreau text cursiv, fără titluri.” În Codex poți aproba [o regulă scurtă](../skills/ada-radstack/assets/routing.md) pentru activare în toate proiectele. Începe o conversație nouă. Dacă o dictare nu e recunoscută, apelează explicit skill-ul.
+1. **Alege sursa.** Poți permite o singură analiză a conversațiilor recente din proiectele aplicației curente sau poți descrie o activitate, fără istoric. Memoria și a doua aplicație se includ numai la cererea ta.
+2. **Alege activitățile.** Dacă apar propuneri, verifică-le pe un ecran privat. Cele de lucru au prioritate. Celelalte rămân accesibile în „Alte idei”. Nimic nu e bifat automat. Elimină numele și informațiile medicale înainte de a trimite selecția. În chat ajung frecvențele și doar denumirile bifate.
+3. **Confirmă ce vrei să păstrezi.** Poți spune „De obicei folosesc secțiuni fără diacritice. Doar aici vreau text cursiv cu diacritice”. În aceeași propunere poți aproba separat [regula Codex](../skills/ada-radstack/assets/routing.md) pentru conversațiile viitoare din toate proiectele.
+4. **Dictează ca de obicei.** Ada verifică dacă apare în lista aplicației, când aceasta este accesibilă. Poate fi necesară o conversație nouă. Dictarea nu declanșează o nouă analiză a istoricului.
+
+Dacă ai dubii, întreabă „Este Ada activă?”. Verificarea nu schimbă configurarea. Dacă aplicația nu recunoaște o dictare, scrie `$ada-radstack` sau `/ada-radstack` înaintea ei.
 
 ### Exemplu fictiv
 

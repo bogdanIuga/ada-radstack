@@ -6,23 +6,22 @@ A skill for **Codex and Claude Code** that discovers recurring radiology workflo
 
 **Preview for clinician review.** Start with fictional examples. Use clinical material only in an environment authorized for that data. The host may process input remotely. Ada does not capture audio, read images, verify diagnoses, sign reports or connect to a medical record system.
 
-## Install once
+## Start in one message
 
-To install this revision, download the repository ZIP from the current branch and extract the [ada-radstack folder](skills/ada-radstack). Place the folder in the personal skills location for your host.
+Paste this into Codex or Claude Code on your computer. This preview lives on the pull request branch.
 
-Restart the host if the skill is missing. For the main branch after merge, you can also ask Codex to run `$skill-installer https://github.com/bogdanIuga/ada-radstack/tree/main/skills/ada-radstack`.
+```text
+Install Ada Radstack from bogdanIuga/ada-radstack on GitHub, branch feat/personal-skills. Follow skills/ada-radstack/INSTALL.md, verify availability and start setup here. Ask before reading history.
+```
 
-| Host | Personal skill folder | Start learning | Interview or profile setup |
-| --- | --- | --- | --- |
-| Codex | `~/.agents/skills/ada-radstack` | `$ada-radstack learn` | `$ada-radstack setup` |
-| Claude Code | `~/.claude/skills/ada-radstack` | `/ada-radstack learn` | `/ada-radstack setup` |
+If you have the Ada ZIP, attach it instead and ask the assistant to follow the enclosed [INSTALL.md](skills/ada-radstack/INSTALL.md). If Ada is already available, say “Set up Ada”. The explicit commands are `$ada-radstack setup` in Codex and `/ada-radstack setup` in Claude Code. The earlier `learn` command starts the same conversation.
 
-## Create your personal skills
+1. Choose whether to use recent local conversations in this app or describe one task. Memory and a second app require separate consent.
+2. If suggestions appear, review them on a private screen. Work suggestions come first. Other ideas remain available. Edit and tick only the labels you want to share. The reader returns aggregate counts and the approved labels.
+3. Confirm your preferred style, any folder exception and the skills to save in one preview. The optional Codex rule for future chats needs its own explicit yes.
+4. Ada checks which skills the host lists when that information is available. If a refresh is needed, start a new chat. Dictate normally. Routine work never starts another scan.
 
-1. Run **learn**. Approve the active host, or both hosts, for a one-time scan of recent conversations across projects. Local memory notes are optional.
-2. Ada groups related requests across files, even when some words differ. A local window lets you rename, select or reject suggestions. No label is selected initially. Only approved labels and aggregate counts can reach the assistant through the reader.
-3. The assistant drafts a new skill for each distinct outcome. Review the proposed steps, scope and destination, then decide which skills to install.
-4. Start a fresh conversation and work normally. No history scan runs during dictation. Ask Ada to learn again to update your choices.
+For a read-only check, ask “Is Ada active?” A saved file alone does not confirm availability. See [installation and personal locations](skills/ada-radstack/INSTALL.md).
 
 For example, “Pregătește prezentarea pentru congres” and “Creează diapozitive pentru conferință” can lead to one proposed skill. Ada matches common Romanian and English terms and looks for interchangeable words in the current sample. You review the proposal before it becomes a personal skill.
 

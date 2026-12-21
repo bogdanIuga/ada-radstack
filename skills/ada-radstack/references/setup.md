@@ -1,8 +1,8 @@
 # One guided setup
 
-This is the interview path for `$ada-radstack setup` in Codex or `/ada-radstack setup` in Claude Code. Use [personalization](learn.md) only on request. Do not ask the clinician to type commands or install software.
+Use this short interview when the clinician prefers no history or wants to change a setting. For [guided discovery](learn.md), reuse the preference and activation steps without repeating the interview. Never ask the clinician to run a terminal command or install software.
 
-If Python 3.10+ is unavailable, skip all helper commands. Ask for one recurring task and how the result should look. Draft [one personal skill](custom.md) from that answer. Preview it for approval and install it using the host's file tools when permitted. Explain that folder overrides require the profile helper. Do not claim to have analyzed history.
+If Python 3.10+ is unavailable, skip helper commands. Ask for one recurring task and how the result should look. Draft [one personal skill](custom.md) from that answer. Preview it for approval and install it using the host's file tools when permitted. Explain that folder overrides require the profile helper. Do not claim to have analyzed history. Finish with [check activation](#check-activation).
 
 ## Learn the workflow
 
@@ -10,7 +10,7 @@ If Python 3.10+ is unavailable, skip all helper commands. Ask for one recurring 
 2. With permission, inspect the specific blank templates or synthetic before/after pairs they select. Compare heading order, verbatim vs edited style, language and diacritics. Discard sample facts. Infer only presentation. Keep language on auto unless explicitly chosen. Confirm exceptions instead of inferring them from a folder name. If no examples are available, use the synthetic example in [dictation](dictation.md).
 3. Show a short preview using fictional content. Explain defaults, exceptions, and the optional global rule below in plain language. Confirm the scope of any writes together. Do not store free text, sample reports, file paths or clinic names. If a preference cannot be encoded, say so and offer a blank layout for the current conversation. Never promise that a custom template was saved.
 4. Save the approved defaults and then only the differing fields for each selected folder. Run writes sequentially. Check each resulting configuration with `show` from the intended folder or `show --folder PATH`. Report any scope that could not be saved. If a previous override must return to inheritance, explain that resetting that folder clears all its overrides, obtain consent, reset it and set only remaining exceptions.
-5. Apply the optional routing rule only if approved. Close with one short sentence about what is active, where it applies and whether a fresh chat is needed. No recurring onboarding prompts.
+5. Apply the optional routing rule only if approved. [Check activation](#check-activation) once. No recurring onboarding prompts.
 
 ## Preference commands
 
@@ -34,9 +34,17 @@ Use only the requested flags. `show` includes built-in defaults. `show --saved-o
 
 ## Optional automatic routing
 
-Offer this only in Codex, including when Python is unavailable. In Claude Code rely on normal skill discovery or explicit invocation. Do not change CLAUDE.md or host memory. Explain that the optional Codex rule applies to future chats across projects. Show [the exact rule](../assets/routing.md). If declined, rely on implicit selection or explicit invocation. A skill cannot guarantee routing.
+Use ordinary skill discovery by default. In Codex include the optional rule in the same setup preview unless already declined or active. Show [the exact rule](../assets/routing.md) and explain the global scope. Require explicit agreement for this item. Never change CLAUDE.md, host memory or enabled flags. If declined, use normal skill discovery. A skill cannot guarantee routing.
 
 Use the active Codex home, `CODEX_HOME` or `~/.codex`. Choose a nonempty `AGENTS.override.md` before `AGENTS.md`. If neither is nonempty, use `AGENTS.md`. Never create an override that masks other guidance. Do not follow links or edit managed files. Check the existing instructions and markers. When the block is identical, do nothing. If markers are incomplete, duplicated or edited, show the issue and leave the file alone. Otherwise append exactly the marked block on new lines after approval, preserving all other content and file encoding. Verify the block is present once and other instructions are unchanged. If writes are unavailable, explain this and keep explicit activation available. Start a new chat for the updated rule.
+
+## Check activation
+
+Use this at the end of setup, after installation and for an explicit status request. It is read-only. Do not scan history, ask for a sample, change settings or run a second host process.
+
+1. Check the current host's available skills for `ada-radstack` and the personal skills just approved. On a standalone status request include the visible `ada-my-*` entries. Use the host's native refresh if exposed, such as Codex `skills/list` with `forceReload` for the working directory. Otherwise use the current skill catalog. Match names, enabled state and personal scope or installed paths when available. Stop on duplicates or an unexpected source. Respect disabled and managed skills.
+2. Distinguish files saved on disk from skills actually listed by the host. A matching file, a global rule or an explicit mention cannot prove automatic activation. If the catalog is unavailable or stale, say visibility is unconfirmed and suggest one fresh chat. Never install a second copy, start onboarding again or enable a disabled skill to make this check pass.
+3. Give one short handoff in the clinician's language. If all are listed, for example, “Ada este disponibilă. Poți dicta ca de obicei. În acest folder folosesc text cursiv.” Mention a new chat if a global rule changed. On partial success name only the missing activities and the fallback, `$ada-radstack` or `/ada-radstack`. For a status request, report availability without changing anything.
 
 ## Updates and removal
 

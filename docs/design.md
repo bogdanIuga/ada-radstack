@@ -2,6 +2,14 @@
 
 [Codex](https://developers.openai.com/codex/skills/) or [Claude Code](https://code.claude.com/docs/en/skills) loads [one shared skill](../skills/ada-radstack/SKILL.md). The [personalization workflow](personalization.md) can create additional skills in the clinician's account. The local helpers use Python's standard library. The host can send context to its configured service.
 
+## Installation and availability
+
+[Installation](../skills/ada-radstack/INSTALL.md) uses the current host's personal skill location. A Codex base installed by the skill installer under `CODEX_HOME/skills` keeps new presets there. A manual install in `~/.agents/skills` uses that location. A collision in the other root stops the write. Claude Code uses `CLAUDE_CONFIG_DIR/skills` or `~/.claude/skills`. A shared history scan does not install in both hosts.
+
+On Windows a first write renames a completed temporary file without replacing an existing destination. Other platforms use a hard link for exclusive creation. The generator distinguishes a conflicting destination from a permission denial or another I/O error. Regenerating an unchanged skill leaves it intact.
+
+The assistant checks the [current catalog](../skills/ada-radstack/references/setup.md#check-activation) when exposed. In Codex it can use [skills/list](https://developers.openai.com/codex/app-server/) if available. A listed skill is eligible for selection. The host still decides whether to use it on a given turn.
+
 ## What happens during dictation
 
 1. Codex can select the skill implicitly. Setup also offers a [marked instruction](../skills/ada-radstack/assets/routing.md) in the active personal [Codex instructions file](https://developers.openai.com/codex/guides/agents-md/). That rule applies to future chats across folders. Higher-priority instructions, product restrictions or disabled skills can affect activation.

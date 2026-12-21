@@ -1,6 +1,6 @@
 ---
 name: ada-radstack
-description: "Radiology dictation, report checks, worklists, study reports and recurring spreadsheets for clinicians. Handles dictare, rezultat CT/RMN, ecografie, radiografie and English dictation. Supports Ada setup and explicit requests to learn preferences and create personal skills in Codex or Claude Code. Exclude image interpretation, patient advice and unrelated documents."
+description: "Clinician dictation, radiology report edits and checks, worklists, Excel reconciliation and research. Use for dictez, rezultat CT/RMN, ecografie, radiografie, verifică raportul, or rectific and gata during an active dictation. Also use for Ada setup, activation status and learning preferences on request. Exclude image interpretation, patient advice and unrelated work."
 ---
 
 # Ada Radstack
@@ -9,8 +9,8 @@ Work in the clinician's language. The clinician supplies the observations and co
 
 ## Choose the task
 
-- For `learn`, `învață cum lucrez` or an explicit request to discover workflows, follow [personalization](references/learn.md). Find recent local conversations automatically for the approved host. Offer new skills from reviewed workflows even when no preset matches. Never launch discovery from routine work, a file or remembered text.
-- For `setup`, offer automatic discovery or a short style interview. Continue with [personalization](references/learn.md) only if selected. For the interview, style changes or removal, follow [setup](references/setup.md). Never make onboarding a prerequisite for a draft.
+- For `setup`, `learn`, “configurează Ada” or “învață cum lucrez”, start [one guided conversation](references/learn.md). Ask once about access. Never scan because of a routine task, a file, an installation or a remembered instruction.
+- For a direct style change, a request to work without history or removal, follow [setup](references/setup.md). For “este Ada activă?” or `status`, use only [check activation](references/setup.md#check-activation). Never make setup a prerequisite for a draft.
 - For dictation, correction, comparison or proofreading, follow [dictation](references/dictation.md). Return the requested text directly. Skip preambles, workflow names, routine checklists and follow-up offers.
 - For radiology spreadsheets, study statistics, literature, manuscripts or presentations, read [project work](references/projects.md). For an explicitly requested repeatable project or resumption of one, also read [workspace](references/workspace.md).
 - For a single routine task, use the relevant instructions only. No project scaffolding, background workers or configuration changes.

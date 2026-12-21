@@ -4,7 +4,7 @@ The public skill contains general methods for working with AI, organizing projec
 
 ## Start with one command
 
-Use `$ada-radstack learn` in Codex or `/ada-radstack learn` in Claude Code. The [guided procedure](../skills/ada-radstack/references/learn.md) asks which host may be scanned. Recent sessions across projects in that host are in scope. Memory notes are a separate option. If this account mixes work and personal chats, consider the interview instead.
+Use `$ada-radstack setup` in Codex or `/ada-radstack setup` in Claude Code. The earlier `learn` command still works. The [guided procedure](../skills/ada-radstack/references/learn.md) asks once about the current app's recent conversations across projects. A second host and memory notes are separate options. If this account mixes work and personal chats, consider the interview instead.
 
 Ada locates the files automatically. It does not retrieve cloud conversations, change memory settings or run in the background. Use the interview if your chats are remote, missing or outside your approved environment.
 
@@ -14,7 +14,9 @@ The [local matcher](../skills/ada-radstack/scripts/patterns.py) uses a small Rom
 
 Ada also looks for terms that the clinician uses in the same position in two distinct contexts. For example, suppose both “machetă” and “șablon” occur between “exportă” and “congres”, and between “verifică” and “raport”. Ada can group the terms for this scan when neither has a competing match. A match suggests similar usage. It does not establish that the terms mean the same thing.
 
-You see a representative phrase. Its count covers distinct files across the matched variants, with one vote per file. Deselect or rename suggestions that combine different tasks. The matcher never changes a clinical draft. It uses no downloaded model, external service, saved vocabulary or additional configuration.
+You see a representative phrase. Its count covers distinct files across the matched variants, with one vote per file. A recurring specific phrase can replace a broad prefix with its own count. The reader skips labels that repeat a detected preset exactly. It keeps sequences and requests with extra context. When suggestions are mixed, work terms and ordered steps appear first. Other suggestions remain selectable in “Other ideas”. This is a display preference, not a classifier of clinical relevance.
+
+Select or rename only useful suggestions. The matcher never changes a clinical draft. It uses no downloaded model, external service, saved vocabulary or additional configuration.
 
 ## From recurring requests to a private skill
 
@@ -55,7 +57,7 @@ A direct request takes priority. A supplied blank layout precedes saved preferen
 
 ## Review and undo
 
-For a preset, the preview reports create, update, unchanged or conflict. Updates replace that skill's entire choice set. The generator stops on manual edits or extra files. First installation requires local hard links. Custom skills use new directories only. If a custom workflow already exists, review it instead of creating duplicates or overwriting it.
+The preset preview reports `create`, `update` or `unchanged`. Updates replace that skill's entire choice set. The generator stops on manual edits or extra files and distinguishes `conflict`, `permission-denied` and `io-error`. See [installation and availability](design.md#installation-and-availability) for platform details. Custom skills use new directories only. If a custom workflow already exists, review it instead of creating duplicates or overwriting it.
 
 To undo a generated skill, remove only its named directory from the personal skills location. A profile reset does not remove a generated skill. To remove an overriding style, see [profile removal](design.md#change-or-remove-settings). Do not share generated skills, history, paths or patient examples in public issues.
 
