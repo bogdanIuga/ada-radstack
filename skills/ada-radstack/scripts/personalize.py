@@ -24,7 +24,8 @@ Compare the draft with the source in both directions. Return only the requested 
             "diacritics-off": "Omit diacritics in edited prose. Preserve codes and quotations.",
             "short-headings": "For sections, label only findings and impression when supplied. Keep context before them.",
             "no-headings": "Add no headings.",
-            "wait-for-end": "For ongoing live dictation only, acknowledge once and wait in this chat for 'gata', 'done' or another completion signal. Handle edits and pasted reports immediately.",
+            "draft-now": "Draft complete input immediately, including complete pasted material. No completion keyword is required. Apply clear follow-on corrections to this chat's active draft and handle standalone edits immediately. Wait if the clinician asks you to wait.",
+            "wait-for-end": "When the clinician has confirmed a preference to wait during multi-part live dictation, acknowledge once and wait for an explicit request to draft in natural language or a cue agreed with the clinician. Handle complete pasted material and standalone edits immediately unless asked to wait.",
             "impression-only": "Only for an explicit request in this case, return just the dictated impression. Ask for its wording if absent. Otherwise keep the full draft.",
         },
     ),
@@ -60,6 +61,7 @@ EXCLUSIVE = (
     {"diacritics-on", "diacritics-off", "verbatim"},
     {"short-headings", "no-headings", "verbatim"},
     {"narrative", "short-headings"},
+    {"draft-now", "wait-for-end"},
 )
 MARKER = "<!-- ada-radstack v1 "
 
@@ -171,8 +173,17 @@ def apply(path, kind, proposed, install):
     if previous is not None:
         marker = previous.decode("utf-8").rstrip().rpartition("\n")[2]
         flags = marker.removeprefix(MARKER).removesuffix(" -->").split()
-        if previous != render(kind, set(flags)):
-            raise ValueError
+        expected = render(kind, set(flags))
+        if previous != expected:
+            if "wait-for-end" not in flags:
+                raise ValueError
+            current_rule = WORKFLOWS[kind][2]["wait-for-end"]
+            legacy_rule = (
+                b"\n- For ongoing live dictation only, acknowledge once and wait in this chat for "
+                b"'gata', 'done' or another completion signal. Handle edits and pasted reports immediately.\n"
+            )
+            if previous != expected.replace(f"\n- {current_rule}\n".encode("utf-8"), legacy_rule, 1):
+                raise ValueError
     if install:
         stream = tempfile.NamedTemporaryFile(dir=path.parent.parent, delete=False)
         try:

@@ -120,9 +120,12 @@ def _phrases(clause: str) -> dict[_Key, str]:
     return phrases
 
 
-def _steps(messages: Iterable[str]) -> Iterable[dict[_Key, str]]:
+def _steps(messages: Iterable[str | None]) -> Iterable[dict[_Key, str]]:
     remaining = 512_000
     for message in messages:
+        if message is None:
+            yield {}
+            continue
         if len(message) > remaining:
             message = message[:remaining].rpartition("\n")[0]
             remaining = 0
@@ -165,7 +168,7 @@ class WorkflowMiner:
         else:
             pattern.files |= self._file_bit
 
-    def add(self, messages: Iterable[str]) -> None:
+    def add(self, messages: Iterable[str | None]) -> None:
         self._file_bit = (self._file_bit << 1) or 1
         self._limit = min(65_536, len(self._patterns) + 2_048)
         previous = {}
