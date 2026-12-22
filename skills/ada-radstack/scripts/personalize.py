@@ -165,7 +165,7 @@ def inspect_target(path, create_dirs=False):
         return stream.read(16384)
 
 
-def apply(path, kind, proposed, install):
+def apply(path, kind, proposed, install, expected_choices):
     previous = inspect_target(path, create_dirs=install)
     if previous == proposed:
         return "unchanged", []
@@ -184,6 +184,8 @@ def apply(path, kind, proposed, install):
             )
             if previous != expected.replace(f"\n- {current_rule}\n".encode("utf-8"), legacy_rule, 1):
                 raise ValueError
+    if expected_choices is not None and expected_choices != (" ".join(flags) or "absent"):
+        raise ValueError
     if install:
         stream = tempfile.NamedTemporaryFile(dir=path.parent.parent, delete=False)
         try:
@@ -212,7 +214,10 @@ def main():
                         help="Repeat for each choice. " + " / ".join(
                             f"{kind}: {', '.join(rules)}" for kind, (_, _, rules) in WORKFLOWS.items()))
     parser.add_argument("--install", action="store_true")
+    parser.add_argument("--expect", help="Require the previous choices from preview, or 'absent' for creation.")
     args = parser.parse_args()
+    if args.expect is not None and not args.install:
+        parser.error("--expect requires --install")
     try:
         host, = args.host
         kind, = args.kind
@@ -220,7 +225,7 @@ def main():
     except ValueError:
         parser.error("Invalid selection")
     try:
-        status, previous = apply(destination(host, kind), kind, proposed, args.install)
+        status, previous = apply(destination(host, kind), kind, proposed, args.install, args.expect)
     except (FileExistsError, ValueError, RuntimeError, OverflowError):
         status, previous = "conflict", []
     except PermissionError:

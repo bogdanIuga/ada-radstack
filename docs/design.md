@@ -46,6 +46,6 @@ The original separate Excel, statistics, research, writing, review, automation a
 
 ## Change or remove settings
 
-Ask Ada to change a default or a named folder. It should preview the change before writing. To remove an override, reset that exact directory. Resetting the default leaves folder profiles intact.
+Ask Ada to change a default or a named folder. It should preview the change before writing. To remove an override, name just the setting or reset the entire folder. A default reset leaves folder profiles intact. The helper can show both scopes separately with `show --scopes`. The guided preset installer checks the previous choices from the preview with `--expect` before applying an update.
 
 For complete removal, ask Ada to remove only its unchanged marked block from the personal Codex instructions if present. Review and remove the remaining Ada preference files under `~/.ada-radstack/` if desired. Remove approved personal skill directories and the installed base skill separately in each host, then start a new chat. Project outputs remain where you saved them.

@@ -61,7 +61,7 @@ class _Scan:
         except (OSError, ValueError):
             return
         if info.st_nlink == 1 and info.st_size:
-            self.files.append((info.st_mtime_ns, path))
+            self.files.append((info.st_mtime_ns, path, info.st_size))
 
 
 def _rollouts(scan, directory, names):
@@ -116,7 +116,7 @@ def _claude(sessions, memory, projects):
                     memory.add(folder / "memory" / name)
 
 
-def discover(source, roots, checked_path, limit, include_memory=False):
+def discover(source, roots, checked_path, limit, max_size, include_memory=False):
     """Interleave the newest files from each group and report counts before selection."""
     if source not in ("codex", "claude", "both") or limit < 1:
         raise ValueError
@@ -140,9 +140,10 @@ def discover(source, roots, checked_path, limit, include_memory=False):
     groups = {f"{host}_sessions": scan for host, scan in sessions.items()}
     groups.update({f"{host}_memory": scan for host, scan in memory.items()})
     counts = {key: len(scan.files) for key, scan in groups.items()}
-    counts["discovery_truncated"] = (
-        sum(counts.values()) > limit or any(scan.truncated for scan in groups.values())
-    )
-    ordered = [sorted(scan.files, reverse=True) for scan in groups.values()]
+    ordered = [sorted((item for item in scan.files if item[2] <= max_size), reverse=True)
+               for scan in groups.values()]
+    eligible = sum(map(len, ordered))
+    counts["oversized"] = sum(counts.values()) - eligible
+    counts["discovery_truncated"] = eligible > limit or any(scan.truncated for scan in groups.values())
     paths = (item[1] for row in zip_longest(*ordered) for item in row if item is not None)
     return list(islice(paths, limit)), counts

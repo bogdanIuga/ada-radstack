@@ -189,8 +189,12 @@ CLAUSES = re.compile(r"[\n\r.,;:!?]+|\b(?:but|dar|ci|si|and)\b")
 
 def signals(text):
     for line in io.StringIO(text):
-        if len(line) >= 6:
-            for clause in CLAUSES.split(line[:MAX_LINE].casefold().translate(FOLD)):
+        if 6 <= len(line) <= MAX_LINE:
+            folded = line.strip().casefold().translate(FOLD)
+            if folded.startswith((">", "`", "„", '"')) or re.match(
+                    r"(?:explain|what|when|why|how|define|explica|ce inseamna|cand|de ce|cum)\b", folded):
+                continue
+            for clause in CLAUSES.split(folded):
                 if len(clause) >= 6:
                     yield from clause_signals(" ".join(clause.split()))
 
@@ -215,7 +219,7 @@ def duplicates_preset(label, counts):
         return False
     phrase = " ".join(label.casefold().translate(FOLD).split())
     core = PRESET_PREFIX.sub("", phrase)
-    return any(counts[key] and (pattern.fullmatch(phrase) or pattern.fullmatch(core))
+    return any(counts[key] >= 2 and (pattern.fullmatch(phrase) or pattern.fullmatch(core))
                for key, pattern in PRESET_PHRASES.items())
 
 
@@ -225,7 +229,8 @@ def user_messages(data, suffix):
         raise ValueError
     if suffix != ".jsonl":
         return [text]
-    sources = {}
+    messages = []
+    previous = None
     for line in io.StringIO(text):
         if len(line) > MAX_RECORD or not line.startswith(("{", " ", "\t")):
             continue
@@ -237,16 +242,23 @@ def user_messages(data, suffix):
         for value in user_text(record):
             if not value.strip() or value.lstrip().startswith((
                 "# AGENTS.md instructions", "<environment_context>", "<system-reminder>",
-                "<local-command", "<command-", "<task-notification>", "<ide_",
+                "<local-command", "<command-", "<task-notification>", "<ide_", "<skill>",
+                "<permissions instructions>", "<app-context>", "<subagent_notification>",
             )):
                 continue
             blocks.append(value)
-        if blocks:
-            source = "fallback" if record["type"] == "event_msg" else "primary"
-            sources.setdefault(source, []).append("\n".join(blocks))
-    if not sources:
+        if not blocks:
+            continue
+        kind = record["type"]
+        turn = "\n".join(blocks).strip()
+        if previous and {previous, kind} == {"response_item", "event_msg"} and turn == messages[-1]:
+            previous = None
+            continue
+        messages.append(turn)
+        previous = kind
+    if not messages:
         raise ValueError
-    return sources["primary"] if "primary" in sources else sources["fallback"]
+    return messages
 
 
 REPORT = re.compile(r"\b(?:dictez|dictare|dictating|dictation|ct|irm|rmn|mri|rx|ecografi[ae]|"
@@ -315,6 +327,7 @@ def dictation_style(messages):
 
 def aggregate(names, miner=None):
     counts = Counter()
+    note_counts = Counter()
     style_counts = Counter()
     seen = set()
     contents = set()
@@ -340,17 +353,19 @@ def aggregate(names, miner=None):
                 continue
             contents.add(digest)
             messages = user_messages(data, path.suffix.lower())
-            counts.update({key for message in messages for key in signals(message)})
             if path.suffix.lower() == ".jsonl":
+                counts.update({key for message in messages for key in signals(message)})
                 styles, messages = dictation_style(messages)
                 style_counts.update(styles)
-            if miner is not None:
-                miner.add(messages)
+                if miner is not None:
+                    miner.add(messages)
+            else:
+                note_counts.update({key for message in messages for key in signals(message)})
             read += 1
         except (OSError, ValueError, OverflowError):
             continue
     return {"files_read": read, "files_skipped": len(names) - read, "signals": counts,
-            "dictation_style": style_counts}
+            "dictation_style": style_counts, "note_signals": note_counts}
 
 
 def main(argv):
@@ -362,7 +377,7 @@ def main(argv):
     discovery = None
     if args.auto:
         from sources import discover
-        names, discovery = discover(args.source, ROOTS, checked_path, MAX_FILES, args.include_memory)
+        names, discovery = discover(args.source, ROOTS, checked_path, MAX_FILES, MAX_FILE, args.include_memory)
     elif args.pick:
         names = pick(args.source)
     else:
@@ -371,8 +386,7 @@ def main(argv):
     result = aggregate(names, miner)
     if discovery is not None:
         result["discovery"] = discovery
-    candidates = [(label, support) for label, support in miner.candidates()
-                  if not duplicates_preset(label, result["signals"])]
+    candidates = miner.candidates(lambda label: duplicates_preset(label, result["signals"]))
     result["candidate_count"] = len(candidates)
     if args.review and candidates:
         try:

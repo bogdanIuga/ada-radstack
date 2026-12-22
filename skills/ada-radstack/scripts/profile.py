@@ -28,7 +28,9 @@ def parse_args():
     commands = parser.add_subparsers(dest="action", required=True)
     show = commands.add_parser("show", allow_abbrev=False, help="Show effective preferences.")
     show.add_argument("--folder", default=".")
-    show.add_argument("--saved-only", action="store_true", help="Omit built-in defaults.")
+    view = show.add_mutually_exclusive_group()
+    view.add_argument("--saved-only", action="store_true", help="Omit built-in defaults.")
+    view.add_argument("--scopes", action="store_true", help="Show user and folder choices separately.")
     for action, help_text in (
         ("set", "Save one or more preferences."),
         ("reset", "Remove saved preferences for the selected scope."),
@@ -40,11 +42,14 @@ def parse_args():
         if action == "set":
             for name, choices in CHOICES.items():
                 command.add_argument("--" + name, choices=choices)
+        else:
+            command.add_argument("--field", action="append", choices=CHOICES,
+                                 help="Reset only this choice. Repeat for more choices.")
     args = parser.parse_args()
     changes = {key: value for key, value in vars(args).items() if key in CHOICES and value}
     if args.folder == "" or (args.action == "set" and not changes):
         parser.error("Missing folder or preference.")
-    return args.action, args.folder, changes, getattr(args, "saved_only", False)
+    return args, changes
 
 
 def folder_name(folder):
@@ -108,25 +113,35 @@ def write(path, profile):
         Path(stream.name).unlink(missing_ok=True)
 
 
-def run(action, folder, changes, saved_only=False):
-    defaults = {} if saved_only else BUILTINS
+def run(args, changes):
+    action, folder = args.action, args.folder
+    defaults = {} if action == "show" and args.saved_only else BUILTINS
     root = Path.home() / ".ada-radstack"
     default = root / "default.json"
     target = default if folder is None else root / folder_name(folder)
-    if checked_stat(root, directory=True) is None:
-        if action != "set":
-            return defaults
+    if checked_stat(root, directory=True) is None and action == "set":
         root.mkdir(mode=0o700, exist_ok=True)
         checked_stat(root, directory=True)
-    base = defaults if folder is None else defaults | read(default)
-    if action == "reset":
+    inherited = {} if folder is None else read(default)
+    base = defaults | inherited
+    if action == "reset" and not args.field:
         if checked_stat(target) is not None:
             target.unlink(missing_ok=True)
         return base
     saved = read(target)
-    updated = saved | changes
+    if action == "show":
+        if args.scopes:
+            return {"default": inherited, "folder": saved}
+        return base | saved
+    if action == "reset":
+        updated = {key: value for key, value in saved.items() if key not in args.field}
+    else:
+        updated = saved | changes
     if updated != saved:
-        write(target, updated)
+        if updated:
+            write(target, updated)
+        else:
+            target.unlink(missing_ok=True)
     return base | updated
 
 
