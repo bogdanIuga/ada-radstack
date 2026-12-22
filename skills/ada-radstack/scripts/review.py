@@ -1,16 +1,10 @@
 """Review local phrases before sharing any workflow labels with the host."""
 
-import re
 from tkinter import Tk, BooleanVar, StringVar, ttk
 
+from patterns import is_work
 
-WORK_TERMS = re.compile(
-    r"\b(?:research|cercetare|literatur\w*|evidence|dovezi|studii\w*|studies|articles?|articol\w*|"
-    r"citations?|cita[țt]i\w*|presentations?|prezent[ăa]r\w*|slides?|diapozitiv\w*|"
-    r"conferences?|conferin[țt]\w*|congress|congres\w*|reports?|raport\w*|"
-    r"dictation|dictare\w*|excel|spreadsheets?|workbooks?|xlsx)\b",
-    re.IGNORECASE,
-)
+
 TAB_NAMES = {"ro": ("Activități de lucru", "Alte idei"), "en": ("Work activities", "Other ideas")}
 
 
@@ -70,7 +64,7 @@ def review(candidates, language):
         primary, other = [], []
         for candidate in candidates:
             label, _ = candidate
-            group = primary if "→" in label or WORK_TERMS.search(label) else other
+            group = primary if is_work(label) else other
             group.append(candidate)
         groups = zip(TAB_NAMES[language], (primary, other)) if primary and other else [("", candidates)]
         for caption, group in groups:

@@ -1,7 +1,7 @@
 interface:
   display_name: "Ada Radstack"
   short_description: "Dictare, verificare rapoarte și configurare Ada"
-  default_prompt: "$ada-radstack setup"
+  default_prompt: "$ada-radstack"
 
 policy:
   allow_implicit_invocation: true

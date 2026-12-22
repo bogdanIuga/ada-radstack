@@ -21,7 +21,7 @@ Dacă ai trimis doar linkul, confirmă că dorești instalarea și configurarea.
 3. **Confirmă stilul propus.** Dacă vede un tipar, Ada îți spune ce a observat și cum ar redacta. Îl poți corecta în aceeași replică. De exemplu, „De obicei folosesc secțiuni fără diacritice. Doar aici vreau text cursiv cu diacritice”. Poți aproba separat folosirea automată în conversațiile viitoare din toate proiectele Codex.
 4. **Dictează ca de obicei.** Ada verifică dacă apare în lista aplicației, când aceasta este accesibilă. Poate fi necesară o conversație nouă. Dictarea nu declanșează o nouă analiză a istoricului.
 
-Dacă ai dubii, întreabă „Este Ada activă?”. Verificarea nu schimbă configurarea.
+Dacă ai dubii, întreabă „Este Ada activă?”. Verificarea nu schimbă configurarea. Dacă aplicația nu recunoaște o dictare, încearcă „Folosește Ada pentru această dictare” și adaugă textul.
 
 ## Cum îți recunoaște stilul
 
@@ -61,4 +61,4 @@ Verifică întotdeauna textul față de ce ai dictat, mai ales negațiile, later
 
 Poți cere „Centralizează fișierele lunii, numără investigațiile distincte și arată-mi separat rândurile neclare”. Pentru un proiect repetitiv poți adăuga „Păstrează regulile și stadiul verificărilor pentru luna următoare”. Folosește materiale permise în mediul de lucru.
 
-Pentru a șterge preferințele, spune „Resetează stilul din acest folder” sau „Resetează stilul general”. Sunt operații separate. [Detalii despre configurare și dezinstalare](design.md#change-or-remove-settings).
+Poți schimba o singură preferință. De exemplu, „În acest folder folosește din nou titlurile obișnuite, dar păstrează restul setărilor”. Formatul salvat pe același cont al calculatorului se aplică și în Codex, și în Claude Code. Pentru o resetare completă, precizează „Resetează stilul din acest folder” sau „Resetează stilul general”. [Detalii despre configurare și dezinstalare](design.md#change-or-remove-settings).

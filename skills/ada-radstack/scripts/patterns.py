@@ -2,7 +2,7 @@
 
 import re
 import unicodedata
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 
@@ -53,6 +53,17 @@ _FIXED = _FORMATS | {group.split()[0] for group in _ACTIONS} | set("""
 _PROTECTED = _FIXED | _TERMS.keys()
 _ARROW = " → "
 _Key = tuple[str, ...]
+WORK_TERMS = re.compile(
+    r"\b(?:research|cercetare|literatur\w*|evidence|dovezi|studii\w*|studies|articles?|articol\w*|"
+    r"citations?|cita[țt]i\w*|presentations?|prezent[ăa]r\w*|slides?|diapozitiv\w*|"
+    r"conferences?|conferin[țt]\w*|congress|congres\w*|reports?|raport\w*|"
+    r"dictation|dictare\w*|excel|spreadsheets?|workbooks?|xlsx)\b",
+    re.IGNORECASE,
+)
+
+
+def is_work(label: str) -> bool:
+    return "→" in label or bool(WORK_TERMS.search(label))
 
 
 @dataclass
@@ -143,6 +154,7 @@ def _steps(messages: Iterable[str | None]) -> Iterable[dict[_Key, str]]:
             for clause in _BREAK.split(line):
                 if clause.strip():
                     yield _phrases(clause)
+        yield {}
         if remaining <= 0:
             break
 
@@ -184,7 +196,7 @@ class WorkflowMiner:
                         self._record((*before, _ARROW, *after), label)
             previous = current
 
-    def candidates(self) -> list[tuple[str, int]]:
+    def candidates(self, is_preset: Callable[[str], bool]) -> list[tuple[str, int]]:
         aliases = _learn_aliases(self._patterns)
         groups = {}
         for key, pattern in self._patterns.items():
@@ -194,7 +206,7 @@ class WorkflowMiner:
                 groups[normalized].files |= pattern.files
             else:
                 groups[normalized] = _Pattern(pattern.label, pattern.files)
-        repeated = [(key, p) for key, p in groups.items() if p.support >= 2]
+        repeated = [(key, p) for key, p in groups.items() if p.support >= 2 and not is_preset(p.label)]
         broader = set()
         for key, pattern in repeated:
             if _ARROW in key:
@@ -205,7 +217,8 @@ class WorkflowMiner:
                 if (shorter and pattern.label.casefold().startswith(shorter.label.casefold() + " ")
                         and (shorter.files & ~pattern.files).bit_count() < 2):
                     broader.add(prefix)
-        repeated.sort(key=lambda item: (-(3 * item[1].support + len(item[0])), item[1].label))
+        repeated.sort(key=lambda item: (not is_work(item[1].label),
+                                        -(3 * item[1].support + len(item[0])), item[1].label))
         chosen = []
         result = []
         for key, pattern in repeated:
