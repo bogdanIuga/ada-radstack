@@ -23,4 +23,11 @@ Update only after a separate approval. Setup, dictation and status checks never 
 2. Preview what changes for the clinician. State that personal skills, saved formatting and the optional Codex rule stay as they are.
 3. After approval copy the current folder to a new directory under `~/.ada-radstack/previous/`, outside every skills folder. Verify that backup before replacing anything. Replace only the approved unmodified copy, in this host only, then verify the result against the selected revision. If a check fails, put the backup back and say so.
 4. Offer updates to generated personal skills as [a separate preview](references/learn.md#5-install-and-hand-back-control). They keep working without one. Never edit custom skills.
-5. Say how to return to the earlier version. To go back, restore the generated personal skills first, then the backed-up base folder. Keep the backup until the clinician asks to remove it.
+5. Explain how to [return to the earlier version](#roll-back). Keep the backup until the clinician asks to remove it.
+
+## Roll back
+
+1. For a personal skill alone, use [restore](references/learn.md#5-install-and-hand-back-control). For a base rollback, first verify the installed and backed-up copies against their published revisions. Check any dependent personal skills, including custom ones. Stop if a required procedure would disappear or a compatible version cannot be restored.
+2. Both apps use the same formatting files. If the earlier helper lacks `order`, ask to check just the profile files directly under `~/.ada-radstack/` (`default.json` and 64 lowercase hex digits followed by `.json`). Use the current helper's path and content checks. Do not search case folders. Stop on links, unreadable files or an affected folder profile whose scope cannot be verified.
+3. If any orders would be lost, explain the effect in both apps and get separate approval. Make verified private copies of affected profiles under a new directory in `previous/`. While the current helper is available, use [profile commands](references/setup.md#preference-commands) to reset only `--field order` for each approved scope. Verify all other choices are unchanged. Never ask the clinician to edit JSON.
+4. With approval, restore dependent presets first and the earlier base last. Verify each restored copy and the saved choices. On failure stop, undo only this operation's verified changes from backups and report any unresolved difference. Keep the heading backups for a later approved upgrade. Never overwrite subsequent edits.

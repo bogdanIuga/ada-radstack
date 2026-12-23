@@ -279,12 +279,10 @@ PART = re.compile(r"^(?:continui|continuare|continuing|continuation|(?:partea|pa
 EDIT = re.compile(r"^(?:rectific|corectie|corecteaza|inlocuieste|de fapt|correction|i meant|replace)\b")
 OPENING = re.compile(r"^(?:dictez|dictating|dictation)\b[^?!\n]{0,60}$")
 SENTENCE = re.compile(r"\b\w+(?:[ \t]+\w+){2}\.(?=\s|$)")
-# An exam title followed by a stated conclusion is a report even without a listed finding term.
 STRUCTURED = re.compile(
     r"(?:(?:dictez|dictare|dictating|dictation) )?"
     r"(?:ct|irm|rmn|mri|rx|ecografi[ae]|radiografi[ae]|ultrasound|x ray)\b[^.:\n?]{0,60}[.:\n].*"
     r"\b(?:concluzi[aei]|impression|conclusions?)\b[,: ]+\w", re.DOTALL)
-# A request to work on an existing text says nothing about how the clinician dictates.
 TASK = re.compile(
     r"(?:^|\n)[ \t]*(?:(?:buna|salut|hello|hi|te rog(?: frumos)?|va rog|poti|puteti|ai putea|vreau|as vrea|"
     r"ajuta ma|please|can you|could you|would you|i want you|help me)[ ,!]+)*(?:sa |to )?(?:mi |ne |l |o )?"
@@ -308,6 +306,7 @@ def request_only(message):
 
 def dictation_style(messages):
     styles = set()
+    requests = set()
     reports = []
     workflows = []
     active = None
@@ -321,18 +320,23 @@ def dictation_style(messages):
         finding = has_findings(text)
         starts_report = REPORT.search(text) or "findings" in headings
         announced, pasted = pasted, False
-        if active and EDIT.match(text):
-            if len(active) > 1 or has_findings(active[0]):
-                styles.add("corrections")
-        elif TASK.search(text):
-            pasted = bool(not active and not finding and ANNOUNCED.search(text))
+        editing = active and EDIT.match(text)
+        if TASK.search(text) and (not editing or ANNOUNCED.search(text)):
+            pasted = bool(not finding and ANNOUNCED.search(text))
             active = None
-            workflows.append(request_only(message) if finding else message)
+            request = request_only(message) if finding else message
+            workflows.append(request)
+            if request:
+                requests.update(signals(request))
             continue
-        elif announced and finding and not text.startswith(("dictez", "dictating", "dictation")):
+        if announced and finding and not text.startswith(("dictez", "dictating", "dictation")):
             pasted = True
             workflows.append(None)
             continue
+        requests.update(signals(message))
+        if editing:
+            if len(active) > 1 or has_findings(active[0]):
+                styles.add("corrections")
         elif active and (headings[:1] == ["impression"] or CONCLUSION.match(text)
                          or (PART.match(text) and (finding or CONCLUSION.search(text)))
                          or (finding and not starts_report and not CONCLUSION.search(active[-1])
@@ -362,7 +366,7 @@ def dictation_style(messages):
                 styles.add("short-headings")
         elif prose:
             styles.add("narrative")
-    return styles, workflows
+    return styles, workflows, requests
 
 
 def shared_opening(turns, earlier):
@@ -409,8 +413,8 @@ def aggregate(names, miner=None):
                 openings.append(turns)
                 overlapping += bool(shared)
                 messages = messages[shared:]
-                counts.update({key for message in messages for key in signals(message)})
-                styles, messages = dictation_style(messages)
+                styles, messages, requests = dictation_style(messages)
+                counts.update(requests)
                 style_counts.update(styles)
                 if miner is not None and messages:
                     miner.add(messages)

@@ -74,6 +74,7 @@ Poți cere „Centralizează fișierele lunii, numără investigațiile distinct
 - **Ce poate lipsi.** Analiza vede doar un eșantion recent. O activitate lunară poate lipsi. Numărul de fișiere nu arată câte conversații sau cazuri ai avut.
 - **Fără Python.** Dacă analiza sau preferințele salvate nu sunt disponibile, dictarea funcționează în continuare. Ada îți spune o singură dată și folosește formatul din mesaj.
 - **Actualizare.** Ada îți arată schimbarea și cere acordul. Păstrează versiunea înlocuită și nu suprascrie fișierele modificate de tine. Poți cere „Revino la versiunea anterioară a stilului meu”.
+- **Revenire la o versiune veche de Ada.** Unele versiuni nu pot citi ordinea titlurilor. Ada îți cere acordul înainte să păstreze o copie și să dezactiveze această preferință în ambele aplicații. Restul setărilor se păstrează.
 - **Dezinstalare.** Spune „Vreau să elimin Ada”. Ada îți explică separat cum elimini regula automată din Codex, preferințele, versiunile păstrate, skill-urile personale și skill-ul de bază. Rapoartele și istoricul conversațiilor nu se șterg.
 
 Poți schimba o singură preferință. De exemplu, „În acest folder folosește din nou titlurile obișnuite, dar păstrează restul setărilor”. Pentru o resetare completă, precizează „Resetează stilul din acest folder” sau „Resetează stilul general”. [Detalii tehnice în engleză](design.md#change-or-remove-settings).

@@ -26,7 +26,6 @@ SECTIONS = {
     "impression": {"concluzii": "Concluzii", "concluzie": "Concluzie", "impresie": "Impresie"},
     "recommendations": {"recomandari": "Recomandări", "recomandare": "Recomandare"},
 }
-# A section key on its own keeps the usual heading in the draft's language.
 HEADINGS = {name: (section, label) for section, labels in SECTIONS.items()
             for name, label in ({section: "auto"} | labels).items()}
 MAX_PROFILE_BYTES = 4096

@@ -8,7 +8,6 @@ import sys
 import tempfile
 
 
-# Each kind has a description, its shared procedure, a short fallback and the available choices.
 WORKFLOWS = {
     "dictation": (
         "Use for my radiology report style, dictare in stilul meu or my dictation draft.",

@@ -1,6 +1,7 @@
 """Review local phrases before sharing any workflow labels with the host."""
 
 from tkinter import Tk, BooleanVar, StringVar, ttk
+from tkinter.scrolledtext import ScrolledText
 
 from patterns import generic_label, is_work
 
@@ -18,7 +19,7 @@ COPY = {
         "Continuă fără denumiri",
         "Verifică selecția",
         "Folosește între 2 și 15 cuvinte, cel mult 90 de caractere, fără cifre sau simboluri speciale.",
-        "Formularea găsită, rămâne pe acest calculator",
+        "Formulare găsită local",
         "În chat ajunge exact textul de mai jos. Verifică să nu conțină nume, inclusiv nume de familie, sau informații medicale.",
         "Înapoi",
         "Trimite în chat",
@@ -32,7 +33,7 @@ COPY = {
         "Continue without labels",
         "Check selection",
         "Use 2 to 15 words in at most 90 characters, without digits or special symbols.",
-        "Wording found, stays on this computer",
+        "Wording found locally",
         "The chat receives exactly the text below. Check that it contains no names, including surnames, and no medical information.",
         "Back",
         "Share in chat",
@@ -67,7 +68,7 @@ def review(candidates, language):
         pages = ttk.Notebook(frame)
         pages.grid(row=3, column=0, columnspan=3, sticky="ew")
         pages.enable_traversal()
-        summary = ttk.Label(frame, wraplength=670, justify="left")
+        summary = ScrolledText(frame, wrap="word", height=10, width=70, exportselection=False)
         choices = []
         page_size = 6
         primary, other = [], []
@@ -93,7 +94,7 @@ def review(candidates, language):
                 field.grid(row=row, column=1, sticky="ew", padx=6, pady=3)
                 ttk.Label(page, text=f"{support} {unit}").grid(row=row, column=2, sticky="w")
                 if generic:
-                    ttk.Label(page, text=f"{found}. {label}", foreground="#666666", wraplength=560).grid(
+                    ttk.Label(page, text=f"{found} · {label}", foreground="#666666", wraplength=560).grid(
                         row=row + 1, column=1, sticky="w", padx=6)
                 choices.append((selected, name, support, field))
 
@@ -123,9 +124,13 @@ def review(candidates, language):
                 return
             error.configure(text="")
             lines = "\n".join(f"•  {item['label']}  ({item['files']} {unit})" for item in approved)
-            summary.configure(text=f"{exact}\n\n{lines}")
+            summary.configure(state="normal")
+            summary.delete("1.0", "end")
+            summary.insert("1.0", f"{exact}\n\n{lines}")
+            summary.yview_moveto(0)
+            summary.configure(state="disabled")
             pages.grid_remove()
-            summary.grid(row=3, column=0, columnspan=3, sticky="w")
+            summary.grid(row=3, column=0, columnspan=3, sticky="ew")
             edit.pack(side="left", padx=5, before=submit)
             submit.configure(text=share, command=lambda: finish(approved))
 

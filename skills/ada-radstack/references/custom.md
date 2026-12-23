@@ -8,6 +8,8 @@ Use for a clinician-approved activity outside the preset templates. The host wri
 4. Preview the full behavior in plain language, including when it runs, what it uses, the output and personal scope. Offer the full text on request. Batch approval with other proposals. Use a new lowercase ASCII slug with letters, digits and hyphens, at most 64 characters including `ada-my-`. Never interpolate a label into a command, name or path. Only after explicit approval create a fresh matching directory and SKILL.md in the [verified personal location](../INSTALL.md#personal-location). In Codex check both roots for a name collision. Reuse an existing equivalent skill unchanged. Refuse links, existing destinations, project repositories and managed locations. If a private location cannot be verified, keep the proposal inactive.
 5. Check the installed name, content and scope against the approved draft. Never add it to the public distribution.
 
+For dictation, report editing or consistency checks, including skills made through the interview without Python, require the skill to read `../ada-radstack/references/dictation.md` once before work. Keep only the approved differences in the custom skill. Never route back to the base SKILL.md. If the shared procedure is missing, pause report work and offer to repair the installation.
+
 ## Example draft
 
 ```markdown

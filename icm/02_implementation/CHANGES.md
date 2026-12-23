@@ -23,6 +23,15 @@ Package paths are relative to `skills/ada-radstack`.
 | R15 | The Romanian guide covers privacy, folder scope, limits, updates, removal and host history. Worklist guidance covers hidden sheets, unrelated columns and opaque keys. | `docs/ro.md`, `references/projects.md` | A Romanian clinician should review the wording. |
 | R16 | The size change example is replaced with a neutral one. Related skills are labeled as one editor's opinion with links that can change. The README points to the change and verification records. | `README.md`, `references/dictation.md`, `docs/related-skills.md` | The owner decides on a license, CI and a release revision. Links to other projects are not pinned. |
 
+## Integration review
+
+Claude Opus 5.6 at high effort implemented the changes in revision `5935bed`. A separate source review led to the following adjustments.
+
+- R01 · A custom report procedure created through the interview also has to load the shared report rules.
+- R03 · The confirmation window scrolls the complete selection to keep the controls reachable on long lists.
+- R07 · The formatting counters now use the same filtered requests as workflow discovery. `test_pasted_technique_is_not_a_format_request` covers a technique description beside a request and in a subsequent message.
+- R05 and R13 · [Rollback instructions](../../skills/ada-radstack/INSTALL.md#roll-back) cover shared formatting. Before returning to an older helper, the host must verify affected scopes, back up approved profiles and remove only the incompatible field. Unverified scopes stop the rollback. This is a host procedure, pending scenario 18.
+
 ## Compatibility
 
 - The existing `profile.py` options and saved files are unchanged. `order` is the only new field. With an order in effect, `show` omits `headings`.

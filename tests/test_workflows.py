@@ -335,6 +335,15 @@ class WorkflowTests(unittest.TestCase):
         own = self.learn(["Verifică raportul de mai jos.", f"Dictez {report}"])
         self.assertEqual(own["dictation_style"]["single-message"], 1)
 
+    def test_pasted_technique_is_not_a_format_request(self):
+        instruction = "Verifică raportul următor."
+        report = "CT torace. Tehnică: cu secțiuni sagitale. Descriere: nodul de 5 mm. Concluzii: nodul."
+        for turns in ([instruction + "\n" + report], ["Dictez CT.", instruction, report]):
+            with self.subTest(turns=turns):
+                result = self.learn(turns)
+                self.assertEqual(result["signals"], {"quality-review": 1})
+                self.assertEqual(result["dictation_style"], {})
+
     def test_repeated_openings_count_once(self):
         turns = ["Fără diacritice.", "Exemplu unu", "Exemplu doi"]
         result = self.learn(turns, [*turns, "Scrie raportul acum."])
