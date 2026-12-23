@@ -52,6 +52,19 @@ Claude Opus 5.6 at high effort implemented the changes in revision `5935bed`. A 
 
 The review window has no automated check. Use scenario 17 in [the manual evaluation](../../tests/evaluare.md).
 
+## F1 Feedback from a conversation
+
+Separate from R01–R16. Instructions and documentation only, with no Python change. Nothing was run and no issue was created.
+
+| Change | Files |
+| --- | --- |
+| One shared procedure covers recognition, safe text, public preview, approval, duplicate check, one submission and the manual fallback. | `references/projects.md` |
+| Separate messages about Ada lead to that section. Drafts carry no feedback offer. | `SKILL.md`, `references/dictation.md` |
+| First setup ends with one hint and no added question. The Romanian guide explains the public preview. | `references/setup.md`, `docs/ro.md` |
+| [Feedback checks](../../tests/evaluare.md#f1-feedback-despre-ada) sit apart from the original 20 scenarios. | `tests/evaluare.md` |
+
+Generated personal skills already read the shared procedures, so their text and version marker are unchanged. Publication depends on a GitHub write action supplied by the host. F1 builds on [PR #3](https://github.com/bogdanIuga/ada-radstack/pull/3). Recheck the entry points if that change moves. Owner review comes before merge.
+
 ## Next step
 
 A maintainer reviews the diff, then follows [the verification contract](../03_verification/CONTEXT.md).

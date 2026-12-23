@@ -2,6 +2,8 @@
 
 This is the complete procedure for dictation, edits, checks, translation and comparison of report text. The base skill and every personal skill use it. Read it once per conversation. It needs no other skill.
 
+Only for a separate suggestion, complaint or feedback request about Ada, follow [feedback about Ada](projects.md#feedback-about-ada). Never open it for dictation, corrections or style changes. Keep feedback out of drafts.
+
 ## Identify the active text
 
 A new examination, "caz nou", "alt pacient" or a new working folder starts a clean case. Use earlier text only for a clear continuation or correction to a single active draft in this conversation. When "continuă" has no unique target, ask which draft the user means. In a new conversation require the actual text or an explicitly selected source. Never load the most recent report on disk automatically.

@@ -14,3 +14,18 @@
 ## Next action
 
 When authorized, run the [helper checks](../../tests/test_workflows.py) once in isolation. Use the [20 fictional scenarios](../../tests/evaluare.md) in both hosts. Include a clean account, a fictional mixed history and an upgrade from the prior release. Record automatic, explicit and personal entry points separately. Have a clinician compare each draft with its input. Stop for cross-case carryover or any unflagged change to side, negation or measurement. Revisit affected checks when code changes.
+
+## F1 feedback
+
+The results above predate [F1](../02_implementation/CHANGES.md#f1-feedback-from-a-conversation) and do not cover it. Use [the feedback scenarios](../../tests/evaluare.md#f1-feedback-despre-ada).
+
+| Check | Result | Scope |
+| --- | --- | --- |
+| Source review | Pass after revisions | Reviewed routes, links and wording against PR #3 at `de21e4a`. Clarified mixed dictation requests, partial duplicates and private disclosures. |
+| Behavior | Pending | Base and personal routes in Codex and Claude Code. |
+| Publication | Pending | Exact text, account, link, duplicates and uncertain results in an authorized test repository. |
+| Read-only fallback | Pending | ChatGPT with read access and a disconnected host. |
+| Routine overhead | Pending | The same fictional dictation on main and on F1. Fail on any new call, prompt or feedback read. |
+| Owner review | Pending | Setup hint, offer, public preview and fallback before merge. |
+
+A live write needs separate permission for that exact content and destination. No public trial issues.
