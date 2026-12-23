@@ -66,6 +66,16 @@ Poți cere „Centralizează fișierele lunii, numără investigațiile distinct
 
 Înainte să folosești un export Excel, verifică foile ascunse, comentariile și coloanele care nu sunt necesare. Pot conține nume sau coduri de identificare. Păstrează doar coloanele utile și un cod intern care nu identifică pacientul. Pentru probă, folosește un tabel fictiv.
 
+## Trimite o problemă sau o idee
+
+Dacă ceva nu merge sau ai o idee pentru Ada, spune-i în cuvintele tale, separat de dictare. De exemplu, „Trimite o sugestie pentru Ada. Aș vrea să văd coloanele înainte de export.”
+
+Ada îți arată titlul și textul care ar deveni publice pe GitHub, sub contul conectat. Poți aproba mesajul, îl poți modifica sau poți renunța. Fără acordul tău nu se publică nimic. Dacă aceeași idee apare deja pe GitHub, Ada îți poate da linkul.
+
+Dacă aplicația nu poate publica, primești textul și linkul către formularul gol. Ai nevoie de un cont GitHub pentru a trimite mesajul.
+
+Nu folosi cazuri reale, nici fără nume. Dacă e nevoie de un exemplu, inventează unul. Rectificările și preferințele de stil nu devin mesaje publice. Semnalează în privat problemele de securitate sau de confidențialitate.
+
 ## Setări, limite și dezinstalare
 
 - **Folder.** Un stil ales pentru un folder se aplică doar acelui folder. Subfolderele, copiile și folderele mutate folosesc stilul general.
