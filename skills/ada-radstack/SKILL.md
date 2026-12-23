@@ -1,6 +1,6 @@
 ---
 name: ada-radstack
-description: "Ada is bogdanIuga/ada-radstack. For any Ada feedback or suggestion, load this skill alone before any other tool. Never search for Ada. Radiology dictation, report edits, translation, checks, worklists, Excel and research. Use for dictez, rezultat CT/RMN, ecografie, radiografie, verifică raportul, tradu raportul, compară cu anterioara, configurează Ada, status Ada, sugestie pentru Ada and style preferences. During dictation handle caz nou, alt pacient, continuă, rectific, poți redacta acum, new case and draft now. Exclude image interpretation, patient advice and unrelated work."
+description: "Use for every radiology dictation and correction, including dictez, CT, RMN, ecografie, radiografie, rectific and caz nou. Also use for Ada feedback, bugs and suggestions (“sugestie pentru Ada”) for bogdanIuga/ada-radstack before any other tool. Never search for Ada. Handle edits, translation, report checks and comparisons (verifică raportul, tradu raportul, compară cu anterioara), worklists, Excel, research, configurează Ada, status Ada and style preferences. During dictation handle alt pacient, continuă, poți redacta acum, new case and draft now. Exclude requests about a person named Ada, image interpretation, patient advice and unrelated work."
 ---
 
 # Ada Radstack
@@ -17,7 +17,8 @@ If a message combines report work and product feedback, handle only the report. 
 - For a direct style change, a request to work without history or removal, follow [setup](references/setup.md). For “este Ada activă?” or `status`, use only [check activation](references/setup.md#check-activation). Never make setup a prerequisite for a draft.
 - For dictation, correction, comparison, proofreading or translation of report text, follow [dictation](references/dictation.md) in full. A pasted report with such a request is that task, not a dictation sample. Return the requested text directly. Skip preambles, workflow names, routine checklists and follow-up offers. If the host requires a progress notice, use the name Ada and describe the task in ordinary language. Keep case details and technical identifiers out of that notice.
 - For radiology spreadsheets, study statistics, literature, manuscripts or presentations, read [project work](references/projects.md). For an explicitly requested repeatable project or resumption of one, also read [workspace](references/workspace.md).
-- For a separate suggestion, complaint or feedback request about Ada, read [feedback about Ada](references/projects.md#feedback-about-ada) before any external action. The destination is fixed. Never search mail, contacts, files or repositories for a recipient. If the procedure is unavailable, stop without searching or sending. Skip personal skills and saved settings when preparing feedback.
+- To enable or disable a personal rule, including “Dezactivează regula de feedback pentru Ada”, use only [optional automatic routing](references/setup.md#optional-automatic-routing).
+- For a separate suggestion, bug, complaint or feedback request about Ada, read [feedback about Ada](references/projects.md#feedback-about-ada) before any external action. The destination is fixed. Never search mail, contacts, files or repositories for a recipient. If the procedure is unavailable, stop without searching or sending. Skip personal skills and saved settings when preparing feedback.
 - For a single routine task, use the relevant instructions only. No project scaffolding, background workers or configuration changes.
 
 ## Protect the case boundary

@@ -24,7 +24,7 @@ Already installed? Say “Set up Ada”. Continue using your usual speech-to-tex
 
 1. Choose whether to use recent local conversations in this app or describe one task. If the account also holds personal chats, start with the description. Memory and a second app require separate consent. With permission, Ada looks for how you dictate and for recurring work activities in up to 32 recent files.
 2. If suggestions appear, review them on a private screen. Familiar work starts with a general name. Edit and tick only the labels you want to share, then check the exact text before sending it. The reader returns aggregate counts and the approved labels.
-3. Confirm your preferred style, any folder exception and the skills to save in one preview. The optional Codex rule for future chats needs its own explicit yes.
+3. Confirm your preferred style, any folder exception and the skills to save in one preview. You can separately approve a [personal instruction for Ada feedback](skills/ada-radstack/assets/feedback-routing.md) in new chats in this app. Codex also offers a separate choice for radiology work.
 4. Ada checks which skills the host lists when that information is available. If a refresh is needed, start a new chat. Dictate normally. Routine work never starts another scan.
 
 For a read-only check, ask “Is Ada active?” A saved file alone does not confirm availability. See [installation and personal locations](skills/ada-radstack/INSTALL.md).
@@ -63,4 +63,4 @@ Automatic selection depends on the host. For a missed request, use `$ada-radstac
 
 For a monthly spreadsheet, ask Ada to reconcile source rows and flag unresolved duplicates. For research, ask for a source-linked evidence table or a reproducible analysis plan. [Project workflows](skills/ada-radstack/references/projects.md) and [resumable workspaces](skills/ada-radstack/references/workspace.md) load on demand. Ordinary dictation creates no project tree.
 
-See [how to change or remove preferences](docs/design.md#change-or-remove-settings). Do not post clinical material, private folder paths or logs in public issues.
+For suggestions or bugs, send a separate message such as “Feedback for Ada Radstack. Let me preview the columns before export.” Ada asks before publishing the exact text to GitHub. See [how to change or remove preferences](docs/design.md#change-or-remove-settings). Do not post clinical material, private folder paths or logs in public issues.

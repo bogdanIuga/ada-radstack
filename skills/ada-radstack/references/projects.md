@@ -34,6 +34,7 @@ For a security or data disclosure concern, stop before any public offer, draft, 
 
 | The clinician says | Do this |
 | --- | --- |
+| “Trimite o sugestie pentru Ada.” | Ask only “Ce ai vrea să schimbi la Ada?” Wait for the idea before using any external tool. |
 | “Trimite o sugestie pentru Ada. Aș vrea să văd coloanele înainte de export.” | Prepare the text immediately. |
 | “Ada îmi pierde mereu ordinea titlurilor, deși am salvat-o.” | Help with the problem first, using its normal procedure. Then offer once, “Vrei să pregătesc un mesaj despre asta pentru echipa Ada?” |
 | “În folderul acesta vreau concluziile primele.” | Handle the style preference. No feedback offer. |

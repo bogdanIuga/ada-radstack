@@ -61,7 +61,7 @@ Preview the style in words. List requested headings in order and say that empty 
 
 For example, when supported by the observations, “De obicei trimiți raportul complet, apoi revii cu rectificări. Îl redactez imediat și aplic modificările la același caz. Salvez acest stil pentru toate folderele?”
 
-Group additional activities by outcome. Include the optional [Codex rule](setup.md#optional-automatic-routing) as a separate opt-in in the same message. A bare yes to the style does not authorize global instructions. A label selection does not authorize installation. Apply only the accepted subset. Preview revised behavior before writing. Show technical details only if requested.
+Group additional activities by outcome. At initial setup include the current app's [optional personal rules](setup.md#optional-automatic-routing) as separate choices in the same message. A bare yes to the style does not authorize global instructions. A label selection does not authorize installation. Apply only the accepted subset. Preview revised behavior before writing. Show technical details only if requested.
 
 ## 5. Install and hand back control
 

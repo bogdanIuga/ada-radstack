@@ -18,7 +18,7 @@ Dacă ai trimis doar linkul, confirmă că dorești instalarea și configurarea.
 
 1. **Alege sursa.** Poți descrie o activitate, fără istoric, sau poți permite o singură analiză a conversațiilor recente din aplicația curentă. Ada caută cum dictezi și ce activități de lucru se repetă, în cel mult 32 de fișiere. Dacă folosești contul și pentru conversații personale sau îl împarți cu cineva, alege varianta fără istoric. Memoria și a doua aplicație se includ numai la cererea ta.
 2. **Alege activitățile.** Dacă apar propuneri, se deschide o fereastră pe calculatorul tău, uneori în spatele aplicației. Verifică-le pe un ecran privat. Activitățile cunoscute au deja o denumire generală. Nimic nu e bifat automat. Elimină numele, inclusiv numele de familie, și informațiile medicale. Apoi vezi exact textul care ajunge în chat și confirmi. Poți reveni, renunța sau continua fără denumiri.
-3. **Confirmă stilul propus.** Dacă vede un tipar, Ada îți spune ce a observat și cum ar redacta. Îl poți corecta în aceeași replică. De exemplu, „De obicei folosesc secțiuni fără diacritice. Doar aici vreau text cursiv cu diacritice”. Poți cere și titlurile tale obișnuite, de exemplu „Aspect CT, Concluzii, Recomandări”. Se salvează doar titlurile și ordinea lor. Poți aproba separat folosirea automată în conversațiile viitoare din toate proiectele Codex.
+3. **Confirmă stilul propus.** Dacă vede un tipar, Ada îți spune ce a observat și cum ar redacta. Îl poți corecta în aceeași replică. De exemplu, „De obicei folosesc secțiuni fără diacritice. Doar aici vreau text cursiv cu diacritice”. Poți cere și titlurile tale obișnuite, de exemplu „Aspect CT, Concluzii, Recomandări”. Se salvează doar titlurile și ordinea lor. Poți aproba separat [recunoașterea sugestiilor pentru Ada](#trimite-o-problemă-sau-o-idee). În Codex poți alege separat și folosirea automată pentru dictări, verificări și proiecte de radiologie.
 4. **Dictează ca de obicei.** Ada verifică dacă apare în lista aplicației, când aceasta este accesibilă. Poate fi necesară o conversație nouă. Dictarea nu declanșează o nouă analiză a istoricului.
 
 Dacă ai dubii, întreabă „Este Ada activă?”. Verificarea nu schimbă configurarea. Dacă aplicația nu recunoaște o dictare, scrie `$ada-radstack` în Codex sau `/ada-radstack` în Claude Code, apoi textul. Un skill instalat sau afișat în listă nu garantează că aplicația îl alege singură de fiecare dată.
@@ -72,7 +72,9 @@ Dacă ceva nu merge sau ai o idee pentru Ada, spune-i în cuvintele tale, separa
 
 Ada îți arată titlul și textul care ar deveni publice pe GitHub, sub contul conectat. Poți aproba mesajul, îl poți modifica sau poți renunța. Fără acordul tău nu se publică nimic. Dacă aceeași idee apare deja pe GitHub, Ada îți poate da linkul.
 
-Dacă aplicația caută un destinatar, oprește căutarea. Poți porni direct cu `$ada-radstack` în Codex sau `/ada-radstack` în Claude Code. Destinația este [proiectul Ada Radstack](https://github.com/bogdanIuga/ada-radstack/issues).
+La configurare poți spune „Da, pentru feedback”. Aplicația primește o instrucțiune personală ca să recunoască [proiectul Ada Radstack](https://github.com/bogdanIuga/ada-radstack/issues) când spui „Trimite o sugestie pentru Ada”. Poți cere oricând „Activează regula de feedback pentru Ada” sau „Dezactivează regula de feedback pentru Ada”. Schimbarea se aplică în conversațiile noi din toate proiectele aplicației curente.
+
+Fără această regulă, „Ada” poate fi înțeleasă ca o persoană. Începe cu „Feedback pentru Ada Radstack” sau pornește direct cu `$ada-radstack` în Codex ori `/ada-radstack` în Claude Code. Dacă aplicația caută un destinatar, oprește căutarea.
 
 Dacă aplicația nu poate publica, primești textul și linkul către formularul gol. Ai nevoie de un cont GitHub pentru a trimite mesajul.
 
@@ -87,6 +89,6 @@ Nu folosi cazuri reale, nici fără nume. Dacă e nevoie de un exemplu, inventea
 - **Fără Python.** Dacă analiza sau preferințele salvate nu sunt disponibile, dictarea funcționează în continuare. Ada îți spune o singură dată și folosește formatul din mesaj.
 - **Actualizare.** Ada îți arată schimbarea și cere acordul. Păstrează versiunea înlocuită și nu suprascrie fișierele modificate de tine. Poți cere „Revino la versiunea anterioară a stilului meu”.
 - **Revenire la o versiune veche de Ada.** Unele versiuni nu pot citi ordinea titlurilor. Ada îți cere acordul înainte să păstreze o copie și să dezactiveze această preferință în ambele aplicații. Restul setărilor se păstrează.
-- **Dezinstalare.** Spune „Vreau să elimin Ada”. Ada îți explică separat cum elimini regula automată din Codex, preferințele, versiunile păstrate, skill-urile personale și skill-ul de bază. Rapoartele și istoricul conversațiilor nu se șterg.
+- **Dezinstalare.** Spune „Vreau să elimin Ada”. Ada îți explică separat cum elimini regulile personale din aplicația curentă, preferințele, versiunile păstrate, skill-urile personale și skill-ul de bază. Rapoartele și istoricul conversațiilor nu se șterg.
 
 Poți schimba o singură preferință. De exemplu, „În acest folder folosește din nou titlurile obișnuite, dar păstrează restul setărilor”. Pentru o resetare completă, precizează „Resetează stilul din acest folder” sau „Resetează stilul general”. [Detalii tehnice în engleză](design.md#change-or-remove-settings).

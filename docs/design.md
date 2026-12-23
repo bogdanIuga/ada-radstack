@@ -29,7 +29,7 @@ The [ACR dictation assistant use case](https://www.acr.org/Data-Science-and-Info
 | `~/.ada-radstack/default.json` | User preferences |
 | `~/.ada-radstack/<hash>.json` | Overrides for one resolved directory, keyed by SHA-256 of its normalized path |
 | `~/.ada-radstack/previous/` | Last replaced version of each generated preset and any base copy kept during an approved update |
-| Active personal Codex instructions | Optional marked routing rule |
+| Active personal instructions in Codex or Claude Code | Optional [feedback rule](../skills/ada-radstack/assets/feedback-routing.md) for new chats. Codex also supports a separate radiology rule. |
 | User skills for the chosen host | One SKILL.md per approved personal workflow |
 | Project folders | No setup files. Project state is created only on request. |
 
@@ -51,4 +51,6 @@ The original separate Excel, statistics, research, writing, review, automation a
 
 Ask Ada to change a default or a named folder. It should preview the change before writing. To remove an override, name just the setting or reset the entire folder. A default reset leaves folder profiles intact. The helper can show both scopes separately with `show --scopes`. The guided preset installer checks the previous choices from the preview with `--expect` before applying an update.
 
-For complete removal, ask Ada to remove only its unchanged marked block from the personal Codex instructions if present. Review and remove the remaining Ada preference files and kept versions under `~/.ada-radstack/` if desired. Remove approved personal skill directories and the installed base skill separately in each host, then start a new chat. Project outputs remain where you saved them.
+Ask Ada to enable or disable the [feedback rule](../skills/ada-radstack/references/setup.md#optional-automatic-routing) in the current app, then start a new chat. The rule directs suggestions to Ada Radstack without searching for a recipient. Publishing requires separate approval of the exact text.
+
+For complete removal, ask Ada to remove its unchanged marked blocks in each app. Review and remove the remaining Ada preference files and kept versions under `~/.ada-radstack/` if desired. Remove approved personal skill directories and the installed base skill separately in each host, then start a new chat. Project outputs remain where you saved them.

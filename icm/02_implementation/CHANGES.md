@@ -65,6 +65,12 @@ Separate from R01–R16. Instructions and documentation only, with no Python cha
 
 Generated personal skills already read the shared procedures, so their text and version marker are unchanged. Publication depends on a GitHub write action supplied by the host. F1 builds on [PR #3](https://github.com/bogdanIuga/ada-radstack/pull/3). Recheck the entry points if that change moves. Owner review comes before merge.
 
+## F2 Optional feedback recognition
+
+F1.16 exposed a recipient lookup before skill selection. The new [personal instruction](../../skills/ada-radstack/assets/feedback-routing.md) identifies Ada Radstack at the start of a new chat. It covers feedback only. A mixed message stays with the report. The existing Codex radiology rule remains separate.
+
+The first preview in `references/learn.md` and `references/setup.md` offers one choice per rule. The latter owns the install, conflict and removal checks. `SKILL.md` and `references/projects.md` route direct changes and incomplete suggestions. The skill description includes Romanian cues for dictation, checks, translation, comparison and suggestions. It excludes requests about a person named Ada. The [installer](../../skills/ada-radstack/INSTALL.md) preserves existing instructions on update. See [F2](../../tests/evaluare.md#f2-acord-pentru-recunoașterea-sugestiilor) for the consent and routing scenarios.
+
 ## Next step
 
 A maintainer reviews the diff, then follows [the verification contract](../03_verification/CONTEXT.md).
