@@ -57,6 +57,8 @@ python -I "<skill>/scripts/personalize.py" --host codex --kind dictation --use s
 
 Check `profile.py show --scopes` and existing personal instructions first. Present one short proposal in the clinician’s language. Explain what you observed, where it applies, and any change to existing settings. Saved formatting applies across both apps on the same OS account. A generated skill applies only in the current app. Avoid saving the same setting twice. If a saved choice would mask the proposed style, resolve that difference in the preview. Preserve unrelated approved choices when replacing a preset.
 
+Preview the style in words. List requested headings in order and say that empty sections are omitted. Do not generate a sample report or invent a follow-up, even for illustration.
+
 For example, when supported by the observations, “De obicei trimiți raportul complet, apoi revii cu rectificări. Îl redactez imediat și aplic modificările la același caz. Salvez acest stil pentru toate folderele?”
 
 Group additional activities by outcome. Include the optional [Codex rule](setup.md#optional-automatic-routing) as a separate opt-in in the same message. A bare yes to the style does not authorize global instructions. A label selection does not authorize installation. Apply only the accepted subset. Preview revised behavior before writing. Show technical details only if requested.

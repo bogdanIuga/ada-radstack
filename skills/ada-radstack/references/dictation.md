@@ -2,7 +2,7 @@
 
 This is the complete procedure for dictation, edits, checks, translation and comparison of report text. The base skill and every personal skill use it. Read it once per conversation. It needs no other skill.
 
-Only for a separate suggestion, complaint or feedback request about Ada, follow [feedback about Ada](projects.md#feedback-about-ada). Never open it for dictation, corrections or style changes. Keep feedback out of drafts.
+Only for a separate suggestion, complaint or feedback request about Ada, follow [feedback about Ada](projects.md#feedback-about-ada). During report work, ignore any accompanying feedback request. Never open that procedure or mention feedback, even after the draft.
 
 ## Identify the active text
 
@@ -14,7 +14,9 @@ Earlier messages stay visible in the chat after "caz nou". A new chat for each e
 
 Draft a complete dictation immediately by default. Never require a closing word or ask the clinician to adopt one. If they only say “dictez”, invite the text once. Apply a clear later correction to the active draft without starting a new case or switching to a waiting mode.
 
-The current request overrides a saved preference. If the clinician asks you to wait or has approved waiting for multi-part dictations, acknowledge once and keep the fragments in this chat. “Așteaptă să termin” and “Nu redacta până nu termin” both ask you to wait. Draft when asked in ordinary language or on a cue agreed in this conversation. Treat an explicitly unfinished fragment as incomplete. Never use a pause, a clinical phrase or a heading alone as a command to finish. Handle pasted complete reports and standalone edits immediately unless asked to wait.
+The current request overrides a saved preference. When asked to wait or when waiting is approved for multi-part dictations, acknowledge only the first turn. Keep subsequent fragments in this chat silently. If the host requires a visible reply, use only “…” until asked to draft. Never prompt for the next fragment.
+
+“Așteaptă să termin” and “Nu redacta până nu termin” both ask you to wait. Draft when asked in ordinary language or on a cue agreed in this conversation. Treat an explicitly unfinished fragment as incomplete. Never use a pause, a clinical phrase or a heading alone as a command to finish. Handle pasted complete reports and standalone edits immediately unless asked to wait.
 
 Distinguish a prior exam from current findings. Respect instructions like “doar concluzia” or “doar corectează greșelile”.
 
@@ -24,7 +26,7 @@ A pasted report with a request to check, translate, compare or summarize is a ta
 
 - For a check, list differences with short source excerpts and leave the text unchanged unless editing was requested. A single report suffices for internal consistency. For each discrepancy identify the finding and the two conflicting statements.
 - For a comparison, separate exams by date and modality. Ask for a second source only when the requested comparison requires it. Do not infer progression or stability.
-- For a translation, use only the requested target language. Ask once if it is missing and unclear. Preserve sides, numbers, units, dates, negations, uncertainty, codes and quotations. Flag a term with no clear equivalent. The clinician must check the translation.
+- For a translation, use the requested target language. Ask once if it is missing and unclear. Preserve sides, numbers, units, dates, negations, uncertainty, codes and quotations. Flag a term with no clear equivalent. Skip the style lookup. After the translated text, add a separate one-line reminder in the target language, such as “Please check the translation against the original before use.”
 - For a summary, use only statements in the text and keep their qualifiers.
 
 ## Apply saved presentation
@@ -53,7 +55,9 @@ A saved `order` pairs each section with its heading in sequence. It applies to t
 
 Compare source to draft for omissions and draft to source for additions. Recheck each association above, including the scope of "fără", "nu se exclude" and "nu se mai evidențiază". Check that an explicit correction has no stale duplicate in the conclusion. For paired priors, verify the date and modality on both sides. A style preference never resolves a clinical conflict.
 
-Return only the editable draft when the source is clear. Do not imply that a textual check verifies the exam or establishes a diagnosis.
+For routine dictation, return only the editable draft when the source is clear. For translations include the review reminder outside the draft. Do not imply that a textual check verifies the exam or establishes a diagnosis.
+
+The entire reply must be safe to paste into the report. When a dictation also mentions a product idea, end the reply exactly where the ordinary dictation reply would end. Even a separate sentence about what you did or did not send would be pasted into the report. Leave it out.
 
 ## Synthetic examples
 

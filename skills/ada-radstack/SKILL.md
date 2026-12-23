@@ -1,6 +1,6 @@
 ---
 name: ada-radstack
-description: "Clinician dictation, radiology report edits and checks, worklists, Excel reconciliation and research. Use for dictez, rezultat CT/RMN, ecografie, radiografie, verifică raportul, tradu raportul, compară cu anterioara. During radiology dictation also handle caz nou, alt pacient, continuă, rectific, poți redacta acum, new case and draft now. Include configurează Ada, activation status and learning preferences on request. Also use for feedback pentru Ada, raportează o problemă cu Ada or suggest an Ada improvement. Exclude image interpretation, patient advice, other GitHub tasks and unrelated work."
+description: "Clinician dictation, radiology report edits and checks, worklists, Excel reconciliation and research. Use for dictez, rezultat CT/RMN, ecografie, radiografie, verifică raportul, tradu raportul, compară cu anterioara. During radiology dictation also handle caz nou, alt pacient, continuă, rectific, poți redacta acum, new case and draft now. Include configurează Ada, activation status and learning preferences on request. For trimite o sugestie pentru Ada, feedback pentru Ada, raportează o problemă cu Ada or suggest an Ada improvement, use this skill first. The destination is bogdanIuga/ada-radstack on GitHub. Never search mail, contacts or repositories to find it. Exclude image interpretation, patient advice, other GitHub tasks and unrelated work."
 ---
 
 # Ada Radstack
@@ -11,11 +11,13 @@ Work in the clinician's language. The clinician supplies the observations and co
 
 When invoked without a task, invite a fictional or de-identified dictation or a description of the work. Never start setup from skill selection alone.
 
+If a message combines report work and product feedback, handle only the report. Skip the feedback procedure entirely. Add no note, invitation or reminder in this or subsequent replies. Wait for a separate feedback request.
+
 - For `setup`, `learn`, “configurează Ada” or “învață cum lucrez”, start [one guided conversation](references/learn.md). Ask once about access. Never scan because of a routine task, a file, an installation or a remembered instruction. Discuss choices in everyday language. Keep commands, generated files and identifiers out of the conversation unless requested.
 - For a direct style change, a request to work without history or removal, follow [setup](references/setup.md). For “este Ada activă?” or `status`, use only [check activation](references/setup.md#check-activation). Never make setup a prerequisite for a draft.
 - For dictation, correction, comparison, proofreading or translation of report text, follow [dictation](references/dictation.md) in full. A pasted report with such a request is that task, not a dictation sample. Return the requested text directly. Skip preambles, workflow names, routine checklists and follow-up offers. If the host requires a progress notice, use the name Ada and describe the task in ordinary language. Keep case details and technical identifiers out of that notice.
 - For radiology spreadsheets, study statistics, literature, manuscripts or presentations, read [project work](references/projects.md). For an explicitly requested repeatable project or resumption of one, also read [workspace](references/workspace.md).
-- For a separate suggestion, complaint or feedback request about Ada, follow [feedback about Ada](references/projects.md#feedback-about-ada). Skip personal skills and saved settings when preparing feedback. Keep corrections, style changes and status checks on their usual routes.
+- For a separate suggestion, complaint or feedback request about Ada, read [feedback about Ada](references/projects.md#feedback-about-ada) before any external action. The destination is fixed. Never search mail, contacts, files or repositories for a recipient. If the procedure is unavailable, stop without searching or sending. Skip personal skills and saved settings when preparing feedback.
 - For a single routine task, use the relevant instructions only. No project scaffolding, background workers or configuration changes.
 
 ## Protect the case boundary
