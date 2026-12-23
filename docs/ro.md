@@ -16,12 +16,12 @@ Instalează și configurează https://github.com/bogdanIuga/ada-radstack
 
 Dacă ai trimis doar linkul, confirmă că dorești instalarea și configurarea. Dacă ai deja Ada, spune „Configurează Ada”.
 
-1. **Alege sursa.** Poți permite o singură analiză a conversațiilor recente din proiectele aplicației curente sau poți descrie o activitate, fără istoric. Memoria și a doua aplicație se includ numai la cererea ta.
-2. **Alege activitățile.** Dacă apar propuneri, verifică-le pe un ecran privat. Cele de lucru au prioritate. Celelalte rămân accesibile în „Alte idei”. Nimic nu e bifat automat. Elimină numele și informațiile medicale înainte de a trimite selecția. În chat ajung frecvențele și doar denumirile bifate.
-3. **Confirmă stilul propus.** Dacă vede un tipar, Ada îți spune ce a observat și cum ar redacta. Îl poți corecta în aceeași replică. De exemplu, „De obicei folosesc secțiuni fără diacritice. Doar aici vreau text cursiv cu diacritice”. Poți aproba separat folosirea automată în conversațiile viitoare din toate proiectele Codex.
+1. **Alege sursa.** Poți descrie o activitate, fără istoric, sau poți permite o singură analiză a conversațiilor recente din aplicația curentă. Ada caută cum dictezi și ce activități de lucru se repetă, în cel mult 32 de fișiere. Dacă folosești contul și pentru conversații personale sau îl împarți cu cineva, alege varianta fără istoric. Memoria și a doua aplicație se includ numai la cererea ta.
+2. **Alege activitățile.** Dacă apar propuneri, se deschide o fereastră pe calculatorul tău, uneori în spatele aplicației. Verifică-le pe un ecran privat. Activitățile cunoscute au deja o denumire generală. Nimic nu e bifat automat. Elimină numele, inclusiv numele de familie, și informațiile medicale. Apoi vezi exact textul care ajunge în chat și confirmi. Poți reveni, renunța sau continua fără denumiri.
+3. **Confirmă stilul propus.** Dacă vede un tipar, Ada îți spune ce a observat și cum ar redacta. Îl poți corecta în aceeași replică. De exemplu, „De obicei folosesc secțiuni fără diacritice. Doar aici vreau text cursiv cu diacritice”. Poți cere și titlurile tale obișnuite, de exemplu „Aspect CT, Concluzii, Recomandări”. Se salvează doar titlurile și ordinea lor. Poți aproba separat folosirea automată în conversațiile viitoare din toate proiectele Codex.
 4. **Dictează ca de obicei.** Ada verifică dacă apare în lista aplicației, când aceasta este accesibilă. Poate fi necesară o conversație nouă. Dictarea nu declanșează o nouă analiză a istoricului.
 
-Dacă ai dubii, întreabă „Este Ada activă?”. Verificarea nu schimbă configurarea. Dacă aplicația nu recunoaște o dictare, încearcă „Folosește Ada pentru această dictare” și adaugă textul.
+Dacă ai dubii, întreabă „Este Ada activă?”. Verificarea nu schimbă configurarea. Dacă aplicația nu recunoaște o dictare, scrie `$ada-radstack` în Codex sau `/ada-radstack` în Claude Code, apoi textul. Un skill instalat sau afișat în listă nu garantează că aplicația îl alege singură de fiecare dată.
 
 ## Cum îți recunoaște stilul
 
@@ -39,12 +39,15 @@ Recunoașterea formulărilor echivalente pornește automat. Nu ai de ales un mod
 
 ## În timpul lucrului
 
+**Deschide un chat nou pentru fiecare examinare.** „Caz nou” începe un rezultat separat, dar mesajele anterioare rămân vizibile în același chat și pot influența răspunsul. După „Caz nou”, o rectificare are nevoie de textul la care se referă.
+
 | Ce spui | Ce ar trebui să se întâmple |
 | --- | --- |
-| „Dictez în mai multe părți. Așteaptă să termin.” | Ada așteaptă. Îi poți spune apoi „Poți redacta acum”. |
-| „Rectific, 4,5 mm în loc de 5 mm la nodulul descris.” | Corectează doar valoarea indicată, dacă referința e clară. |
-| „Verifică doar concordanța dintre descriere și concluzii.” | Semnalează diferențele, păstrând textul original. |
-| „Caz nou.” | Începe un rezultat separat. Pentru separare mai clară, deschide un chat nou. |
+| „Nu redacta până nu termin.” | Ada așteaptă. Îi poți spune apoi „Poți redacta acum”. |
+| „Rectific, dimensiunea actuală este 4,5 mm.” | Schimbă valoarea actuală în descriere și în concluzii. Păstrează valoarea anterioară. Dacă referința nu e clară, întreabă. |
+| „Verifică doar concordanța dintre descriere și concluzii.” | Semnalează diferențele, păstrând textul original. Ajunge un singur raport. |
+| „Tradu raportul de mai jos în engleză.” | Traduce textul lipit. Nu îl confundă cu dictarea ta și nu îi învață stilul. |
+| „Caz nou.” | Începe un rezultat separat, fără informații din cel anterior. |
 | „În acest folder vreau de acum text cursiv.” | Prezintă schimbarea de stil și cere acordul înainte să o memoreze. |
 
 ### Exemplu fictiv
@@ -61,4 +64,16 @@ Verifică întotdeauna textul față de ce ai dictat, mai ales negațiile, later
 
 Poți cere „Centralizează fișierele lunii, numără investigațiile distincte și arată-mi separat rândurile neclare”. Pentru un proiect repetitiv poți adăuga „Păstrează regulile și stadiul verificărilor pentru luna următoare”. Folosește materiale permise în mediul de lucru.
 
-Poți schimba o singură preferință. De exemplu, „În acest folder folosește din nou titlurile obișnuite, dar păstrează restul setărilor”. Formatul salvat pe același cont al calculatorului se aplică și în Codex, și în Claude Code. Pentru o resetare completă, precizează „Resetează stilul din acest folder” sau „Resetează stilul general”. [Detalii despre configurare și dezinstalare](design.md#change-or-remove-settings).
+Înainte să folosești un export Excel, verifică foile ascunse, comentariile și coloanele care nu sunt necesare. Pot conține nume sau coduri de identificare. Păstrează doar coloanele utile și un cod intern care nu identifică pacientul. Pentru probă, folosește un tabel fictiv.
+
+## Setări, limite și dezinstalare
+
+- **Folder.** Un stil ales pentru un folder se aplică doar acelui folder. Subfolderele, copiile și folderele mutate folosesc stilul general.
+- **Două aplicații.** Formatul salvat este comun pentru Codex și Claude Code pe același cont al calculatorului. Skill-urile personale aparțin doar aplicației în care au fost create. Dacă ai Ada în ambele, actualizeaz-o în ambele înainte să salvezi o ordine a titlurilor.
+- **Ce se păstrează.** Ada salvează preferințele de format, skill-urile aprobate și ultima versiune înlocuită. Nu salvează texte de raport. Aplicația gazdă își păstrează propriul istoric, după regulile ei și ale instituției.
+- **Ce poate lipsi.** Analiza vede doar un eșantion recent. O activitate lunară poate lipsi. Numărul de fișiere nu arată câte conversații sau cazuri ai avut.
+- **Fără Python.** Dacă analiza sau preferințele salvate nu sunt disponibile, dictarea funcționează în continuare. Ada îți spune o singură dată și folosește formatul din mesaj.
+- **Actualizare.** Ada îți arată schimbarea și cere acordul. Păstrează versiunea înlocuită și nu suprascrie fișierele modificate de tine. Poți cere „Revino la versiunea anterioară a stilului meu”.
+- **Dezinstalare.** Spune „Vreau să elimin Ada”. Ada îți explică separat cum elimini regula automată din Codex, preferințele, versiunile păstrate, skill-urile personale și skill-ul de bază. Rapoartele și istoricul conversațiilor nu se șterg.
+
+Poți schimba o singură preferință. De exemplu, „În acest folder folosește din nou titlurile obișnuite, dar păstrează restul setărilor”. Pentru o resetare completă, precizează „Resetează stilul din acest folder” sau „Resetează stilul general”. [Detalii tehnice în engleză](design.md#change-or-remove-settings).

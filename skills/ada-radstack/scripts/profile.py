@@ -15,12 +15,40 @@ CHOICES = {
     "headings": ("standard", "short", "none"),
 }
 BUILTINS = {key: values[0] for key, values in CHOICES.items()}
+FIELDS = (*CHOICES, "order")
+SECTIONS = {
+    "indication": {"indicatie": "Indicație", "date-clinice": "Date clinice"},
+    "technique": {"tehnica": "Tehnică", "protocol": "Protocol"},
+    "comparison": {"comparatie": "Comparație", "examinari-anterioare": "Examinări anterioare"},
+    "findings": {"descriere": "Descriere", "aspect-ct": "Aspect CT", "aspect-rmn": "Aspect RMN",
+                 "aspect-irm": "Aspect IRM", "aspect-ecografic": "Aspect ecografic",
+                 "aspect-radiologic": "Aspect radiologic", "rezultat": "Rezultat"},
+    "impression": {"concluzii": "Concluzii", "concluzie": "Concluzie", "impresie": "Impresie"},
+    "recommendations": {"recomandari": "Recomandări", "recomandare": "Recomandare"},
+}
+# A section key on its own keeps the usual heading in the draft's language.
+HEADINGS = {name: (section, label) for section, labels in SECTIONS.items()
+            for name, label in ({section: "auto"} | labels).items()}
 MAX_PROFILE_BYTES = 4096
 
 
 class Parser(argparse.ArgumentParser):
     def error(self, message):
         self.exit(2, "Invalid profile arguments. See profile.py --help.\n")
+
+
+def allowed(key, value):
+    if key != "order":
+        return value in CHOICES.get(key, ())
+    names = value.split(",") if isinstance(value, str) else []
+    sections = {HEADINGS[name][0] for name in names if name in HEADINGS}
+    return len(names) >= 2 and len(names) == len(sections)
+
+
+def heading_order(value):
+    if not allowed("order", value):
+        raise ValueError
+    return value
 
 
 def parse_args():
@@ -42,13 +70,17 @@ def parse_args():
         if action == "set":
             for name, choices in CHOICES.items():
                 command.add_argument("--" + name, choices=choices)
+            command.add_argument("--order", type=heading_order, metavar="HEADINGS",
+                                 help="Comma-separated headings in order. Available " + ", ".join(HEADINGS))
         else:
-            command.add_argument("--field", action="append", choices=CHOICES,
+            command.add_argument("--field", action="append", choices=FIELDS,
                                  help="Reset only this choice. Repeat for more choices.")
     args = parser.parse_args()
-    changes = {key: value for key, value in vars(args).items() if key in CHOICES and value}
+    changes = {key: value for key, value in vars(args).items() if key in FIELDS and value}
     if args.folder == "" or (args.action == "set" and not changes):
         parser.error("Missing folder or preference.")
+    if "order" in changes and ("headings" in changes or changes.setdefault("layout", "sections") != "sections"):
+        parser.error("A heading order needs the sections layout and no other heading choice.")
     return args, changes
 
 
@@ -78,7 +110,7 @@ def checked_stat(path, directory=False):
 def preferences(pairs):
     result = {}
     for key, value in pairs:
-        if key in result or value not in CHOICES.get(key, ()):
+        if key in result or not allowed(key, value):
             raise ValueError
         result[key] = value
     return result
@@ -113,6 +145,27 @@ def write(path, profile):
         Path(stream.name).unlink(missing_ok=True)
 
 
+def display(profile):
+    """Show a saved order as section and heading pairs."""
+    if "order" not in profile:
+        return profile
+    return profile | {"order": dict(HEADINGS[name] for name in profile["order"].split(","))}
+
+
+def effective(*scopes):
+    """Merge from general to exact. A heading style and a heading order replace each other."""
+    result = {}
+    for scope in scopes:
+        if "order" in scope:
+            result.pop("headings", None)
+        elif "headings" in scope:
+            result.pop("order", None)
+        result |= scope
+    if result.get("layout", "sections") != "sections":
+        result.pop("order", None)
+    return display(result)
+
+
 def run(args, changes):
     action, folder = args.action, args.folder
     defaults = {} if action == "show" and args.saved_only else BUILTINS
@@ -123,26 +176,26 @@ def run(args, changes):
         root.mkdir(mode=0o700, exist_ok=True)
         checked_stat(root, directory=True)
     inherited = {} if folder is None else read(default)
-    base = defaults | inherited
     if action == "reset" and not args.field:
         if checked_stat(target) is not None:
             target.unlink(missing_ok=True)
-        return base
+        return effective(defaults, inherited)
     saved = read(target)
     if action == "show":
         if args.scopes:
-            return {"default": inherited, "folder": saved}
-        return base | saved
+            return {"default": display(inherited), "folder": display(saved)}
+        return effective(defaults, inherited, saved)
     if action == "reset":
         updated = {key: value for key, value in saved.items() if key not in args.field}
     else:
-        updated = saved | changes
+        replaced = "headings" if "order" in changes else "order" if "headings" in changes else None
+        updated = {key: value for key, value in saved.items() if key != replaced} | changes
     if updated != saved:
         if updated:
             write(target, updated)
         else:
             target.unlink(missing_ok=True)
-    return base | updated
+    return effective(defaults, inherited, updated)
 
 
 if __name__ == "__main__":

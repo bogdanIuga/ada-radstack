@@ -2,7 +2,7 @@
 
 from tkinter import Tk, BooleanVar, StringVar, ttk
 
-from patterns import is_work
+from patterns import generic_label, is_work
 
 
 TAB_NAMES = {"ro": ("Activități de lucru", "Alte idei"), "en": ("Work activities", "Other ideas")}
@@ -11,23 +11,31 @@ TAB_NAMES = {"ro": ("Activități de lucru", "Alte idei"), "en": ("Work activiti
 COPY = {
     "ro": (
         "Pentru ce activități vrei ajutor?",
-        "Ada a găsit aceste activități în cel puțin două fișiere. Poți schimba denumirile. Bifează doar ce vrei să trimiți.",
+        "Ada a găsit formulări asemănătoare în cel puțin două fișiere. Poți schimba denumirile. Bifează doar ce vrei să trimiți.",
         "Elimină numele, datele pacienților și constatările. În chat ajung frecvențele și doar denumirile bifate. Procesarea poate avea loc la distanță.",
         "fișiere",
         "Renunță",
         "Continuă fără denumiri",
-        "Trimite selecția în chat",
+        "Verifică selecția",
         "Folosește între 2 și 15 cuvinte, cel mult 90 de caractere, fără cifre sau simboluri speciale.",
+        "Formularea găsită, rămâne pe acest calculator",
+        "În chat ajunge exact textul de mai jos. Verifică să nu conțină nume, inclusiv nume de familie, sau informații medicale.",
+        "Înapoi",
+        "Trimite în chat",
     ),
     "en": (
         "Which activities would you like help with?",
-        "Local suggestions from at least two files. Edit the labels and select only your own workflows.",
+        "Ada found similar wording in at least two files. Edit the labels and select only what you want to share.",
         "Remove names, patient information and clinical findings. The assistant receives counts and only the labels you select. Processing may be remote.",
         "files",
         "Cancel",
         "Continue without labels",
-        "Share selection in chat",
+        "Check selection",
         "Use 2 to 15 words in at most 90 characters, without digits or special symbols.",
+        "Wording found, stays on this computer",
+        "The chat receives exactly the text below. Check that it contains no names, including surnames, and no medical information.",
+        "Back",
+        "Share in chat",
     ),
 }
 
@@ -42,7 +50,7 @@ class ReviewWindow(Tk):
 
 
 def review(candidates, language):
-    title, hint, warning, unit, cancel, skip, share, invalid = COPY[language]
+    title, hint, warning, unit, cancel, skip, check, invalid, found, exact, back, share = COPY[language]
     window = ReviewWindow()
     window.failed = False
     result = None
@@ -59,6 +67,7 @@ def review(candidates, language):
         pages = ttk.Notebook(frame)
         pages.grid(row=3, column=0, columnspan=3, sticky="ew")
         pages.enable_traversal()
+        summary = ttk.Label(frame, wraplength=670, justify="left")
         choices = []
         page_size = 6
         primary, other = [], []
@@ -69,61 +78,85 @@ def review(candidates, language):
         groups = zip(TAB_NAMES[language], (primary, other)) if primary and other else [("", candidates)]
         for caption, group in groups:
             for i, (label, support) in enumerate(group):
-                row = i % page_size
+                row = 2 * (i % page_size)
                 if row == 0:
                     page = ttk.Frame(pages, padding=6)
                     page.columnconfigure(1, weight=1)
                     span = f"{i + 1} – {min(i + page_size, len(group))}"
                     tab = caption if caption and len(group) <= page_size else f"{caption} {span}".strip()
                     pages.add(page, text=f" {tab} ")
+                generic = generic_label(label, language)
                 selected = BooleanVar(window, False)
-                name = StringVar(window, label)
+                name = StringVar(window, generic or label)
                 ttk.Checkbutton(page, variable=selected).grid(row=row, column=0)
                 field = ttk.Entry(page, textvariable=name, width=68, exportselection=False)
                 field.grid(row=row, column=1, sticky="ew", padx=6, pady=3)
                 ttk.Label(page, text=f"{support} {unit}").grid(row=row, column=2, sticky="w")
+                if generic:
+                    ttk.Label(page, text=f"{found}. {label}", foreground="#666666", wraplength=560).grid(
+                        row=row + 1, column=1, sticky="w", padx=6)
                 choices.append((selected, name, support, field))
 
         error = ttk.Label(frame, foreground="#ac2828", wraplength=650)
         error.grid(row=4, column=0, columnspan=3, sticky="w", pady=6)
 
-        def finish(share_labels):
+        def finish(approved):
             nonlocal result
-            approved = []
-            if share_labels:
-                for selected, name, support, field in choices:
-                    if not selected.get():
-                        continue
-                    label = " ".join(name.get().split())
-                    if not (2 <= len(label.split()) <= 15 and len(label) <= 90
-                            and label[0].isalpha() and label[-1].isalpha()
-                            and all(ch.isalpha() or ch in " '-→" for ch in label)):
-                        error.configure(text=invalid)
-                        pages.select(field.master)
-                        field.focus_set()
-                        return
-                    approved.append({"label": label, "files": support})
-                if not approved:
-                    return
             result = approved
             window.quit()
+
+        def show_selection():
+            approved = []
+            for selected, name, support, field in choices:
+                if not selected.get():
+                    continue
+                label = " ".join(name.get().split())
+                if not (2 <= len(label.split()) <= 15 and len(label) <= 90
+                        and label[0].isalpha() and label[-1].isalpha()
+                        and all(ch.isalpha() or ch in " '-→" for ch in label)):
+                    error.configure(text=invalid)
+                    pages.select(field.master)
+                    field.focus_set()
+                    return
+                approved.append({"label": label, "files": support})
+            if not approved:
+                return
+            error.configure(text="")
+            lines = "\n".join(f"•  {item['label']}  ({item['files']} {unit})" for item in approved)
+            summary.configure(text=f"{exact}\n\n{lines}")
+            pages.grid_remove()
+            summary.grid(row=3, column=0, columnspan=3, sticky="w")
+            edit.pack(side="left", padx=5, before=submit)
+            submit.configure(text=share, command=lambda: finish(approved))
+
+        def show_choices():
+            summary.grid_remove()
+            pages.grid()
+            edit.pack_forget()
+            enable_check()
 
         actions = ttk.Frame(frame)
         actions.grid(row=5, column=0, columnspan=3, sticky="e")
         ttk.Button(actions, text=cancel, command=window.quit).pack(side="left", padx=5)
-        ttk.Button(actions, text=skip, command=lambda: finish(False)).pack(side="left", padx=5)
-        submit = ttk.Button(actions, text=share, command=lambda: finish(True))
+        ttk.Button(actions, text=skip, command=lambda: finish([])).pack(side="left", padx=5)
+        edit = ttk.Button(actions, text=back, command=show_choices)
+        submit = ttk.Button(actions)
         submit.pack(side="left", padx=5)
 
-        def enable_share(*args):
+        def enable_check(*args):
             count = sum(row[0].get() for row in choices)
-            submit.configure(text=f"{share} ({count})", state="normal" if count else "disabled")
+            submit.configure(text=f"{check} ({count})", command=show_selection,
+                             state="normal" if count else "disabled")
 
         for selected, *_ in choices:
-            selected.trace_add("write", enable_share)
-        enable_share()
+            selected.trace_add("write", enable_check)
+        enable_check()
         window.protocol("WM_DELETE_WINDOW", window.quit)
         window.bind("<Escape>", lambda event: window.quit())
+        # Bring the window forward once so it is not lost behind the host application.
+        window.lift()
+        window.attributes("-topmost", True)
+        window.after(1000, lambda: window.attributes("-topmost", False))
         window.mainloop()
         if window.failed:
             raise RuntimeError

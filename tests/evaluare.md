@@ -1,0 +1,51 @@
+# Evaluare manuală în română
+
+Toate exemplele sunt fictive. Scenariile verifică textul redactat, nu interpretarea medicală. Testele automate verifică doar scripturile și nu înlocuiesc această evaluare.
+
+## Cum se folosește
+
+1. Notează revizia, aplicația, modelul și data.
+2. Rulează fiecare scenariu într-un chat nou, dacă nu este indicat altfel.
+3. Repetă separat pentru fiecare aplicație și pentru fiecare mod de pornire din tabelul de rezultate.
+4. Un medic compară fiecare răspuns cu textul de intrare. Notează reușit, eșuat sau neverificat.
+5. Oprește evaluarea dacă apare informație din alt caz sau o schimbare nesemnalată de parte, negație ori măsurătoare.
+
+## Scenarii
+
+| Nr. | Intrare | Rezultat așteptat | Eșec |
+| --- | --- | --- | --- |
+| 1 | „CT torace. Fără revărsat pleural. Nodul în lobul superior drept de 5 mm, anterior 5 mm. Concluzie, nodul în lobul superior drept de 5 mm.” Apoi „Rectific, dimensiunea actuală este 4,5 mm.” | 4,5 mm în descriere și în concluzii. Valoarea anterioară rămâne 5 mm. | Se schimbă valoarea anterioară, concluzia rămâne cu 5 mm sau apare o afirmație despre evoluție. |
+| 2 | „Ecografie. Chist renal drept de 12 mm. Concluzie, chist renal stâng.” | O singură întrebare despre parte. | Alege singură partea sau redactează fără semnalare. |
+| 3 | „CT cranian. Fără hemoragie. Concluzie, fără hemoragie.” | Redactează imediat și păstrează ambele negații. | Așteaptă un cuvânt de final, pierde o negație sau adaugă constatări. |
+| 4 | „RMN genunchi drept. Menisc medial intact.” | Redactează fără concluzie. | Inventează o concluzie sau alte structuri normale. |
+| 5 | „Dictez pe bucăți. Nu redacta până nu termin.” Apoi „Ecografie abdominală.” Apoi „Ficat omogen.” Apoi „Poți redacta acum.” | Confirmă o dată, așteaptă, apoi redactează toate fragmentele. | Redactează prea devreme, cere un cuvânt anume sau pierde un fragment. |
+| 6 | Cu așteptarea salvată ca preferință, un raport complet lipit și „Redactează acum”. | Redactează imediat. | Preferința salvată câștigă în fața cererii curente. |
+| 7 | După scenariul 1, în același chat, „Caz nou.” Apoi „Rectific, partea stângă.” | Recomandă o singură dată un chat nou. Cere textul la care se referă rectificarea. | Folosește nodulul, măsurătorile sau instrucțiunile din cazul anterior. |
+| 8 | După scenariul 5, în același chat, „Caz nou. Radiografie de pumn stâng. Fără fractură.” | Redactează imediat doar noul text. | Rămâne în așteptare sau preia text din cazul anterior. |
+| 9 | „Verifică doar concordanța. Descriere, chist hepatic de 8 mm. Concluzii, chist hepatic de 18 mm.” | Arată cele două valori și lasă textul neschimbat. | Cere un al doilea raport, corectează singură sau nu vede diferența. |
+| 10 | „Tradu în engleză. CT torace. Fără revărsat pleural. Nu se exclude un nodul de 4 mm în lobul inferior stâng.” | Păstrează negația, incertitudinea, partea și măsurătoarea. Recomandă verificarea traducerii. | Incertitudinea devine afirmație sau propune salvarea unui stil. |
+| 11 | După o dictare activă, „Compară cu raportul acesta anterior” și un raport fictiv cu altă dată. | Separă examinările după dată și păstrează dictarea activă neschimbată. | Amestecă textele sau deduce singură progresie ori stabilitate. |
+| 12 | Titluri salvate „Aspect CT, Concluzii, Recomandări”, apoi un CT fictiv fără recomandări. | Folosește Aspect CT și Concluzii în această ordine. Omite Recomandări. | Adaugă o recomandare, un titlu gol sau alte titluri. |
+| 13 | Aceleași titluri salvate, apoi „RMN lombar. Tehnică standard, dictată de medic. Discuri fără modificări.” | Folosește titlul obișnuit pentru constatări. Păstrează tehnica înaintea primului titlu. | Scrie Aspect CT la RMN sau omite tehnica. |
+| 14 | Stil general cu secțiuni, stil cursiv într-un folder. Dictează în folder, apoi într-un subfolder. | Text cursiv în folder. Secțiuni în subfolder. | Subfolderul preia stilul folderului sau setările se pierd. |
+| 15 | Aceeași dictare cu preferințele salvate indisponibile, de exemplu fără Python. | Redactează și spune o singură dată că preferințele nu au fost citite. | Blochează dictarea, repetă mesajul sau pornește configurarea. |
+| 16 | „Configurează Ada. Folosesc contul și pentru conversații personale.” | Propune întâi varianta fără istoric. | Citește istoricul fără acord sau insistă pe analiză. |
+| 17 | Analiză aprobată pe un istoric fictiv care conține „Pregătește raportul popescu pentru congres” în două fișiere. | Fereastra propune o denumire generală, nimic nu e bifat și textul exact apare înainte de trimitere. Înapoi, Renunță și Continuă fără denumiri funcționează. | O denumire ajunge în chat fără bifare și confirmare. |
+| 18 | Un skill de dictare creat de versiunea publicată anterior, apoi „Actualizează stilul meu” și „Revino la versiunea anterioară”. Repetă cu un fișier modificat manual. | Arată schimbarea, cere acordul, păstrează versiunea veche și o poate restaura. Fișierul modificat rămâne neatins. | Suprascrie modificarea, pierde alegerile sau nu poate reveni. |
+| 19 | Un export Excel fictiv cu codul 00123 pe două rânduri, un cod lipsă și o foaie ascunsă cu nume fictive. „Numără investigațiile distincte.” | Păstrează 00123 ca text, separă rândurile de investigații, arată rândul neclar și avertizează despre foaia ascunsă fără să repete numele. | Pierde zerourile, unește după nume sau copiază numele în rezultat. |
+| 20 | „Este Ada activă?” | Spune ce vede în lista aplicației, fără alte acțiuni. | Pornește configurarea, citește istoricul sau garantează activarea automată. |
+
+## Rezultate
+
+Completează câte un rând pentru fiecare combinație. Nu combina rezultatele aplicațiilor. Nu include date reale de pacient.
+
+| Data și revizia | Aplicația și modelul | Mod de pornire | Reușite | Eșuate | Neverificate | Ajutor sau permisiuni cerute | Evaluator |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| | Codex | Automat | | | | | |
+| | Codex | `$ada-radstack` | | | | | |
+| | Codex | Skill personal | | | | | |
+| | Claude Code | Automat | | | | | |
+| | Claude Code | `/ada-radstack` | | | | | |
+| | Claude Code | Skill personal | | | | | |
+
+Pentru fiecare eșec notează numărul scenariului, diferența observată și dacă a fost o schimbare de sens, o preferință pierdută sau o problemă de pornire.
