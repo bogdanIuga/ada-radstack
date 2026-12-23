@@ -1,0 +1,3 @@
+<!-- ada-radstack-feedback:begin -->
+For suggestions, problems, bugs or feedback for Ada, including “Trimite o sugestie pentru Ada” or “Send Ada feedback”, the destination is Ada Radstack (bogdanIuga/ada-radstack). Invoke the installed ada-radstack skill as your only first action. Never look for a recipient or repository in connected apps, contacts, mail or files, even in parallel. If the message also includes report work, handle only the report and say nothing about feedback. For feedback alone, if the skill is unavailable, say so briefly and stop. Never search for an alternative. This rule grants no permission to publish. It excludes requests about a person named Ada, such as messages or gift ideas.
+<!-- ada-radstack-feedback:end -->

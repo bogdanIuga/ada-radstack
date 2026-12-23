@@ -1,6 +1,6 @@
 # Five public skills for radiology reporting
 
-This ranking prioritizes a radiologist who dictates text in several folders. The selection criteria were fit with dictated reports, attention to clinically important wording, and how easily a pattern transfers without connecting to a clinical system. I reviewed the linked skill instructions. The order reflects workflow fit, not clinical performance, download statistics or endorsements.
+This ranking prioritizes a radiologist who dictates text in several folders. The selection criteria were fit with dictated reports, attention to clinically important wording, and how easily a pattern transfers without connecting to a clinical system. I reviewed the linked skill instructions. The links follow each project's current branch, so their content can differ from what was reviewed. The ranking is one editor's opinion. The order reflects workflow fit, not clinical performance, download statistics or endorsements.
 
 | Rank | Skill | Pattern worth using | Boundary in Ada |
 | --- | --- | --- | --- |

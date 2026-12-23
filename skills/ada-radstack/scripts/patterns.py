@@ -51,6 +51,23 @@ _FIXED = _FORMATS | {group.split()[0] for group in _ACTIONS} | set("""
     positive negative normal abnormal pozitiv negativ anormal short long scurt lung
 """.split())
 _PROTECTED = _FIXED | _TERMS.keys()
+_ACTION_KEYS = {group.split()[0] for group in _ACTIONS}
+_GENERIC = {
+    "ro": {
+        "create": "Pregătire", "summarize": "Rezumare", "compare": "Comparare", "check": "Verificare",
+        "translate": "Traducere", "extract": "Extragere", "export": "Export", "import": "Import",
+        "convert": "Conversie", "group": "Grupare",
+        "presentation": "prezentări", "conference": "congres", "article": "articole", "report": "rapoarte",
+        "table": "tabele", "image": "imagini", "dictation": "dictări",
+    },
+    "en": {
+        "create": "Prepare", "summarize": "Summarize", "compare": "Compare", "check": "Check",
+        "translate": "Translate", "extract": "Extract", "export": "Export", "import": "Import",
+        "convert": "Convert", "group": "Group",
+        "presentation": "presentations", "conference": "conference", "article": "articles", "report": "reports",
+        "table": "tables", "image": "images", "dictation": "dictations",
+    },
+}
 _ARROW = " → "
 _Key = tuple[str, ...]
 WORK_TERMS = re.compile(
@@ -64,6 +81,26 @@ WORK_TERMS = re.compile(
 
 def is_work(label: str) -> bool:
     return "→" in label or bool(WORK_TERMS.search(label))
+
+
+def generic_label(label: str, language: str) -> str | None:
+    """Name familiar work without the wording found in history. Return None if a step is unfamiliar."""
+    names = _GENERIC[language]
+    steps = []
+    for step in label.split(_ARROW):
+        action = None
+        objects = []
+        for word in step.split():
+            folded = word.lower().translate(_FOLD).partition("-")[0]
+            term = _TERMS.get(folded, folded)
+            if term in _ACTION_KEYS:
+                action = action or names.get(term)
+            elif term in names or term in _PRODUCTS:
+                objects.append(names.get(term) or term.title())
+        if not action or not objects:
+            return None
+        steps.append(" ".join(dict.fromkeys([action, *objects])))
+    return _ARROW.join(steps)
 
 
 @dataclass
@@ -111,8 +148,8 @@ def _phrases(clause: str) -> dict[_Key, str]:
             folded = "from"
         elif folded in _FILLER or len(folded) < 2:
             continue
-        name_pair = pos and word.istitle() and words[pos - 1].istitle()
-        if len(word) > 24 or (name_pair and folded not in _PRODUCTS):
+        possible_name = pos and word.istitle() and folded not in _PROTECTED
+        if len(word) > 24 or possible_name:
             return {}
         stem = _TERMS.get(folded, folded)
         if folded not in _PROTECTED:

@@ -10,8 +10,10 @@ import re
 import stat
 import sys
 from collections import Counter
+from itertools import takewhile
 
 
+MIN_SHARED_TURNS = 3
 MAX_FILES = 32
 MAX_FILE = 16 * 1024**2
 MAX_TOTAL = 64 * 1024**2
@@ -128,8 +130,8 @@ def user_text(record):
 GAP = r"(?: \w+){0,4} "
 SHEET = r"(?:excel|spreadsheet|workbook|xlsx)"
 RECONCILE = r"(?:reconcile|match|deduplicate|reconciliaza|centralizeaza|compara|verifica|deduplica)"
-END_RO = (r"(?:(?:iti )?(?:spun|zic)(?: \w+){0,3}$|(?:voi )?termin(?: dictarea| de dictat)?$|"
-          r"(?:la )?(?:final|sfarsit)(?:ul)?(?: dictarii)?$)")
+END_RO = (r"(?:(?:iti )?(?:spun|zic)(?: \w+){0,3}$|(?:(?:voi )?termin|am terminat)(?: dictarea| de dictat)?$|"
+          r"inchei(?: dictarea)?$|(?:la )?(?:final|sfarsit)(?:ul)?(?: dictarii)?$)")
 END_EN = (r"(?:(?:i|me to) (?:say|tell you)(?: \w+){0,3}$|i(?: am|['’]m) done$|"
           r"(?:i|me to) finish(?: dictating| the dictation)?$|"
           r"(?:the )?end(?: of (?:the |my )?dictation)?$|my (?:signal|cue)$|done$)")
@@ -176,7 +178,8 @@ NEGATED_REQUESTS = {
     "diacritics-off": r"(?:scrie )?(?:cu |with )?diacritic(?:e(?:le)?|s)",
     "no-headings": r"(?:sub)?titluri(?:le)?(?! scurte)|(?:section )?(?:headers|headings)",
     "verbatim": r"reformula(?:re|ri)?|reformulezi|parafraza|rephrase|rewrite|paraphrase|rephrasing",
-    "wait-for-end": (rf"(?:scrie|redacta|raspunde)(?: raportul)? pana (?:cand )?{END_RO}|"
+    "wait-for-end": (rf"(?:scrie|scrii|redacta|redactezi|raspunde|raspunzi|incepe|incepi)"
+                     rf"(?: raportul| textul| nimic)? pana (?:cand )?(?:nu )?{END_RO}|"
                      rf"(?:write|respond|draft)(?: the report)? (?:until|till) {END_EN}"),
     "draft-now": (rf"(?:a |trebuie sa )?(?:astepta|astepti|asteptare)(?:$| {WAIT_RO})|"
                   rf"(?:(?:need|you) to )?(?:wait|waiting)(?:$| {WAIT_EN})"),
@@ -265,7 +268,8 @@ REPORT = re.compile(r"\b(?:dictez|dictare|dictating|dictation|ct|irm|rmn|mri|rx|
                     r"radiografi[ae]|ultrasound|x ray)\b")
 FINDING = re.compile(r"\b(?:se (?:observa|evidentiaza|constata)|fara semne|no evidence of|"
                      r"ficat\w*|plaman\w*|lungs?|liver|nodul\w*|leziun\w*|lesions?|fractur\w*|pleural\w*|"
-                     r"pulmonar\w*|renal\w*|hepatic\w*|\d+ *(?:mm|cm))\b")
+                     r"pulmonar\w*|renal\w*|hepatic\w*|hemoragi\w*|hemorrhage|revarsat\w*|effusions?|"
+                     r"\d+ *(?:mm|cm))\b")
 HEADING = re.compile(
     r"(?:^|[.:\n])[ \t]*(?:(?P<context>indicati[ae]|indication|tehnica|technique|comparatie|comparison)|"
     r"(?P<findings>descriere|constatari|rezultat|findings)|(?P<impression>concluzi[aei]|impression|conclusions?))"
@@ -275,23 +279,63 @@ PART = re.compile(r"^(?:continui|continuare|continuing|continuation|(?:partea|pa
 EDIT = re.compile(r"^(?:rectific|corectie|corecteaza|inlocuieste|de fapt|correction|i meant|replace)\b")
 OPENING = re.compile(r"^(?:dictez|dictating|dictation)\b[^?!\n]{0,60}$")
 SENTENCE = re.compile(r"\b\w+(?:[ \t]+\w+){2}\.(?=\s|$)")
+STRUCTURED = re.compile(
+    r"(?:(?:dictez|dictare|dictating|dictation) )?"
+    r"(?:ct|irm|rmn|mri|rx|ecografi[ae]|radiografi[ae]|ultrasound|x ray)\b[^.:\n?]{0,60}[.:\n].*"
+    r"\b(?:concluzi[aei]|impression|conclusions?)\b[,: ]+\w", re.DOTALL)
+TASK = re.compile(
+    r"(?:^|\n)[ \t]*(?:(?:buna|salut|hello|hi|te rog(?: frumos)?|va rog|poti|puteti|ai putea|vreau|as vrea|"
+    r"ajuta ma|please|can you|could you|would you|i want you|help me)[ ,!]+)*(?:sa |to )?(?:mi |ne |l |o )?"
+    r"(?:verific[ai]|verificati|corecteaza|corectezi|corectati|revizuieste|revizuiesti|tradu|traduc[ei]|"
+    r"compar[ai]|comparati|rezum[ai]|analizeaza|analizezi|"
+    r"check|review(?! of)|proofread|translate|compare|summari[sz]e|correct)\b|"
+    r"\braport\w* (?:unui|unei|altui) (?:coleg\w*|medic)\b|\bcolleague")
+ANNOUNCED = re.compile(r"\b(?:raport\w*|rapoart\w*|text\w*|reports?|mai jos|urmato\w*|below|following)\b")
+
+
+def has_findings(text):
+    return FINDING.search(text) or (STRUCTURED.match(text) and not text.endswith("?"))
+
+
+def request_only(message):
+    """Return the request without the report pasted beside it."""
+    for line in message.splitlines():
+        if TASK.search(line.strip().casefold().translate(FOLD)):
+            return re.split(r"[.:]", line, maxsplit=1)[0]
 
 
 def dictation_style(messages):
     styles = set()
+    requests = set()
     reports = []
     workflows = []
     active = None
+    pasted = False
     for message in messages:
         text = message.strip().casefold().translate(FOLD)
         if active and text == active[-1]:
             workflows.append(None)
             continue
         headings = [match.lastgroup for match in HEADING.finditer(text)]
-        finding = FINDING.search(text)
+        finding = has_findings(text)
         starts_report = REPORT.search(text) or "findings" in headings
-        if active and EDIT.match(text):
-            if len(active) > 1 or FINDING.search(active[0]):
+        announced, pasted = pasted, False
+        editing = active and EDIT.match(text)
+        if TASK.search(text) and (not editing or ANNOUNCED.search(text)):
+            pasted = bool(not finding and ANNOUNCED.search(text))
+            active = None
+            request = request_only(message) if finding else message
+            workflows.append(request)
+            if request:
+                requests.update(signals(request))
+            continue
+        if announced and finding and not text.startswith(("dictez", "dictating", "dictation")):
+            pasted = True
+            workflows.append(None)
+            continue
+        requests.update(signals(message))
+        if editing:
+            if len(active) > 1 or has_findings(active[0]):
                 styles.add("corrections")
         elif active and (headings[:1] == ["impression"] or CONCLUSION.match(text)
                          or (PART.match(text) and (finding or CONCLUSION.search(text)))
@@ -307,7 +351,7 @@ def dictation_style(messages):
 
     for report in reports:
         text = "\n".join(report)
-        if not FINDING.search(text):
+        if not has_findings(text):
             continue
         headings = [match.lastgroup for match in HEADING.finditer(text)]
         conclusion = "impression" in headings or CONCLUSION.search(text)
@@ -322,10 +366,19 @@ def dictation_style(messages):
                 styles.add("short-headings")
         elif prose:
             styles.add("narrative")
-    return styles, workflows
+    return styles, workflows, requests
+
+
+def shared_opening(turns, earlier):
+    """Count the opening turns already seen in another file, such as a second export or a fork."""
+    longest = max((sum(1 for _ in takewhile(lambda pair: pair[0] == pair[1], zip(turns, other)))
+                   for other in earlier), default=0)
+    return longest if longest >= MIN_SHARED_TURNS else 0
 
 
 def aggregate(names, miner=None):
+    openings = []
+    overlapping = 0
     counts = Counter()
     note_counts = Counter()
     style_counts = Counter()
@@ -354,17 +407,24 @@ def aggregate(names, miner=None):
             contents.add(digest)
             messages = user_messages(data, path.suffix.lower())
             if path.suffix.lower() == ".jsonl":
-                counts.update({key for message in messages for key in signals(message)})
-                styles, messages = dictation_style(messages)
+                turns = [hashlib.sha256(" ".join(message.casefold().split()).encode("utf-8", "surrogatepass")).digest()
+                         for message in messages]
+                shared = shared_opening(turns, openings)
+                openings.append(turns)
+                overlapping += bool(shared)
+                messages = messages[shared:]
+                styles, messages, requests = dictation_style(messages)
+                counts.update(requests)
                 style_counts.update(styles)
-                if miner is not None:
+                if miner is not None and messages:
                     miner.add(messages)
             else:
                 note_counts.update({key for message in messages for key in signals(message)})
             read += 1
         except (OSError, ValueError, OverflowError):
             continue
-    return {"files_read": read, "files_skipped": len(names) - read, "signals": counts,
+    return {"files_read": read, "files_skipped": len(names) - read,
+            "files_overlapping": overlapping, "signals": counts,
             "dictation_style": style_counts, "note_signals": note_counts}
 
 
