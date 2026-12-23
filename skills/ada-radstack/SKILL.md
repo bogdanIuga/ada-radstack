@@ -1,6 +1,6 @@
 ---
 name: ada-radstack
-description: "Clinician dictation, radiology report edits and checks, worklists, Excel reconciliation and research. Use for dictez, rezultat CT/RMN, ecografie, radiografie, verifică raportul, tradu raportul, compară cu anterioara. During radiology dictation also handle caz nou, alt pacient, continuă, rectific, poți redacta acum, new case and draft now. Include configurează Ada, activation status and learning preferences on request. For trimite o sugestie pentru Ada, feedback pentru Ada, raportează o problemă cu Ada or suggest an Ada improvement, use this skill first. The destination is bogdanIuga/ada-radstack on GitHub. Never search mail, contacts or repositories to find it. Exclude image interpretation, patient advice, other GitHub tasks and unrelated work."
+description: "Ada is bogdanIuga/ada-radstack. For any Ada feedback or suggestion, load this skill alone before any other tool. Never search for Ada. Radiology dictation, report edits, translation, checks, worklists, Excel and research. Use for dictez, rezultat CT/RMN, ecografie, radiografie, verifică raportul, tradu raportul, compară cu anterioara, configurează Ada, status Ada, sugestie pentru Ada and style preferences. During dictation handle caz nou, alt pacient, continuă, rectific, poți redacta acum, new case and draft now. Exclude image interpretation, patient advice and unrelated work."
 ---
 
 # Ada Radstack

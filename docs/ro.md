@@ -68,9 +68,11 @@ Poți cere „Centralizează fișierele lunii, numără investigațiile distinct
 
 ## Trimite o problemă sau o idee
 
-Dacă ceva nu merge sau ai o idee pentru Ada, spune-i în cuvintele tale, separat de dictare. De exemplu, „Trimite o sugestie pentru Ada. Aș vrea să văd coloanele înainte de export.”
+Dacă ceva nu merge sau ai o idee pentru Ada, spune-i în cuvintele tale, separat de dictare. De exemplu, „Feedback pentru Ada Radstack. Aș vrea să văd coloanele înainte de export.”
 
 Ada îți arată titlul și textul care ar deveni publice pe GitHub, sub contul conectat. Poți aproba mesajul, îl poți modifica sau poți renunța. Fără acordul tău nu se publică nimic. Dacă aceeași idee apare deja pe GitHub, Ada îți poate da linkul.
+
+Dacă aplicația caută un destinatar, oprește căutarea. Poți porni direct cu `$ada-radstack` în Codex sau `/ada-radstack` în Claude Code. Destinația este [proiectul Ada Radstack](https://github.com/bogdanIuga/ada-radstack/issues).
 
 Dacă aplicația nu poate publica, primești textul și linkul către formularul gol. Ai nevoie de un cont GitHub pentru a trimite mesajul.
 
