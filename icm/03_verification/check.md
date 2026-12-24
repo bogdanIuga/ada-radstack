@@ -1,5 +1,7 @@
 # Verification record
 
+For the follow-up on `dev` and local experiments, see [radiologist workflow checks](rounds.md).
+
 **Development integration only.** [F2](#f2-optional-feedback-recognition) covers the opt-in fix and current limitations. Earlier checks below describe [28ad20d](https://github.com/bogdanIuga/ada-radstack/commit/28ad20d07ce7e756b6e0d45619e1922459ec0d88). PR #4 was merged into the branch for #3 at `e6d6320`.
 
 ## Earlier checks

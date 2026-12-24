@@ -1,5 +1,7 @@
 # Evaluare manuală în română
 
+Pentru sesiuni cu date fictive, vezi [scenariile executabile](rounds/README.md) și [rezultatele pe aplicații](../icm/03_verification/rounds.md). Verificarea răspunsurilor de către medic rămâne separată.
+
 Toate exemplele sunt fictive. Scenariile verifică textul redactat, nu interpretarea medicală. Testele automate verifică doar scripturile și nu înlocuiesc această evaluare.
 
 ## Cum se folosește

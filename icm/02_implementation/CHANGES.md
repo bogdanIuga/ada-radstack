@@ -71,6 +71,12 @@ F1.16 exposed a recipient lookup before skill selection. The new [personal instr
 
 The first preview in `references/learn.md` and `references/setup.md` offers one choice per rule. The latter owns the install, conflict and removal checks. `SKILL.md` and `references/projects.md` route direct changes and incomplete suggestions. The skill description includes Romanian cues for dictation, checks, translation, comparison and suggestions. It excludes requests about a person named Ada. The [installer](../../skills/ada-radstack/INSTALL.md) preserves existing instructions on update. See [F2](../../tests/evaluare.md#f2-acord-pentru-recunoașterea-sugestiilor) for the consent and routing scenarios.
 
+## Radiologist workflow probes
+
+The [rounds runner](../../tests/rounds/README.md) pairs fictional tasks with expected outcomes and records observed actions. It runs outside the installable skill. The [evidence](../03_verification/rounds.md) distinguishes the original package, local changes and the temporary Claude prototype.
+
+The local changes clarify ambiguous edits, source checks and notices in `references/dictation.md`. The project procedure preserves text keys and limits handoffs to supplied facts. The feedback instruction checks for a private incident before routing to GitHub. Replacement remains an explicit choice, including for the earlier feedback rule.
+
 ## Next step
 
 A maintainer reviews the diff, then follows [the verification contract](../03_verification/CONTEXT.md).
