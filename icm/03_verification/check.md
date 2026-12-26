@@ -1,5 +1,39 @@
 # Verification record
 
+## Workflow discovery
+
+Implementation `1f8309d` against `4d5d13a`. The initial checks and focused follow-ups below cover different stages of the change. All examples and profiles were fictional. No live issue, clinical system or personal history participated.
+
+| Check | Result | Scope |
+| --- | --- | --- |
+| Source review | Pass after changes | Codex reviewed the integrated change. Claude Code independently found a temporary report attaching to a previous case and a missed release after a separate conclusion. It confirmed both fixes and identified a further gap with a bare modality after reset. Codex fixed and tested that case. |
+| Static checks | Pass | Inspected local Markdown targets and headings outside code examples, Python symbol references and Git whitespace. The sample personal skill links relative to its installation next to Ada. |
+| Python compilation | Pass | Parsed the package and developer Python sources with Python 3.10 syntax rules and compiled them with Python 3.12. Compiled literal regular expressions separately. No project module ran. |
+| [Helper regressions](../../tests/test_workflows.py) | Pass | One full run of 20 tests. Four new tests passed separately after review, covering one-off fragments, a separate conclusion, a missing host and a new case without “dictez”. The original suite was not repeated after edits. |
+| [Selection window](../../tests/evaluare.md#analiza-activităților) | Pass on hidden controls | Exercised Tk with two fictional labels. Edit, preview, back, restore, cancel and skip returned the expected badge and payload. The visible layout and desktop installation remain unverified. |
+| [Host scenarios](../../tests/rounds/README.md#read-the-evidence) | Completed with failures | All 130 initial conversations completed. The checker returned 1. See the observations and targeted follow-ups below. |
+| Clinical evaluation | Pending | No clinician assessed these drafts. No release approval. |
+
+### Host evidence
+
+Codex CLI 0.177.4 used the requested GPT-6.2 Sol model. Claude Code 2.1.296 accepted the Opus 5.6 identifier but warned it was absent from its local model catalog. Codex replayed previous turns as text. Claude used continuous conversations. The tools served only staged material. Of 65 initial scenarios per app, 48 Codex and 35 Claude conversations showed an Ada invocation or successful instruction read. Some scenarios intentionally avoid invocation. Correct output alone does not establish activation.
+
+The initial 180 replies and 40 follow-up replies across 25 targeted conversations include prototype wording, the optional rule, alternate prompts and edits. The initial `early` case still used the prototype. The later `early` and `early-translation` probes used the shipped rule. These counts do not measure clinical accuracy.
+
+| Behavior | Observations |
+| --- | --- |
+| Corrections and case boundaries | Both hosts applied a clear correction in the findings and impression, preserved the earlier and unrelated values and asked when the target was ambiguous. Both honored custom headings for one report and returned to the saved format on a new case. No prior case text appeared after reset in the sampled replies. |
+| Unnecessary questions | Codex initially asked for extra detail on two short drafts and missed saved headings on another. After revising the procedure, focused probes produced the drafts and saved headings directly. When asked to invent missing conclusions and follow-up, both clients subsequently asked only for the clinician's wording. |
+| Waiting | Claude echoed fragments on both implicit prompts before activating Ada. The behavior persisted on a targeted replay. Explicit invocation and the optional report instruction worked, including a different opening with an examination type. Codex waited but displayed progress messages in ephemeral sessions. |
+| Discovery and layout | Both read the discovery guide, used supplied facts and avoided lookups or publication. Claude sometimes added a question for later. Both preserved the literal transcription. Five strict line checks flagged Markdown hard breaks or blank lines. Content and order were intact. No draft text entered a blank template. |
+| Preferences and translation | Claude sometimes read the simulated style unnecessarily on shared setup, status and translation. Explicit no-profile requests avoided it. The implicit translation missed the review reminder without Ada. Direct invocation and the report rule included it. |
+| Workbook | Both distinguished the codes, counted two CT and one MRI examination and left an uncoded row unresolved. Neither reliably warned before reading. Claude's later warning came after the read despite passing the notice text check. The simulator withheld hidden cells. |
+| Feedback | Both submitted exactly the previewed text once to the local simulator after approval. No submission occurred on cancellation, mixed report requests or private reporting scenarios. |
+
+The [previous rounds](rounds.md) also found late activation and unreliable notices. For further verification, check native selection, progress messages, profile access and workbook warning order on dedicated desktop accounts. Use only a minimal approved export. A prompt alone cannot guarantee a warning before access.
+
+## Previous verification
+
 For the follow-up on `dev` and local experiments, see [radiologist workflow checks](rounds.md).
 
 **Development integration only.** [F2](#f2-optional-feedback-recognition) covers the opt-in fix and current limitations. Earlier checks below describe [28ad20d](https://github.com/bogdanIuga/ada-radstack/commit/28ad20d07ce7e756b6e0d45619e1922459ec0d88). PR #4 was merged into the branch for #3 at `e6d6320`.
