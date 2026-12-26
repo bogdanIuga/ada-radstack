@@ -3,7 +3,7 @@
 from tkinter import Tk, BooleanVar, StringVar, ttk
 from tkinter.scrolledtext import ScrolledText
 
-from patterns import generic_label, is_work
+from patterns import approved_workflow, generic_label, is_work
 
 
 TAB_NAMES = {"ro": ("Activități de lucru", "Alte idei"), "en": ("Work activities", "Other ideas")}
@@ -12,7 +12,7 @@ TAB_NAMES = {"ro": ("Activități de lucru", "Alte idei"), "en": ("Work activiti
 COPY = {
     "ro": (
         "Pentru ce activități vrei ajutor?",
-        "Ada a găsit formulări asemănătoare în cel puțin două fișiere. Poți schimba denumirile. Bifează doar ce vrei să trimiți.",
+        "Ada a găsit formulări asemănătoare în cel puțin două fișiere. Denumirile modificate apar ca propuneri proprii, fără frecvență din istoric. Bifează doar ce vrei să trimiți.",
         "Elimină numele, datele pacienților și constatările. În chat ajung frecvențele și doar denumirile bifate. Procesarea poate avea loc la distanță.",
         "fișiere",
         "Renunță",
@@ -23,10 +23,11 @@ COPY = {
         "În chat ajunge exact textul de mai jos. Verifică să nu conțină nume, inclusiv nume de familie, sau informații medicale.",
         "Înapoi",
         "Trimite în chat",
+        "Propunerea ta",
     ),
     "en": (
         "Which activities would you like help with?",
-        "Ada found similar wording in at least two files. Edit the labels and select only what you want to share.",
+        "Ada found similar wording in at least two files. Edited labels are shared as your proposals, without a historical count. Select only what you want to share.",
         "Remove names, patient information and clinical findings. The assistant receives counts and only the labels you select. Processing may be remote.",
         "files",
         "Cancel",
@@ -37,6 +38,7 @@ COPY = {
         "The chat receives exactly the text below. Check that it contains no names, including surnames, and no medical information.",
         "Back",
         "Share in chat",
+        "Your proposal",
     ),
 }
 
@@ -51,7 +53,7 @@ class ReviewWindow(Tk):
 
 
 def review(candidates, language):
-    title, hint, warning, unit, cancel, skip, check, invalid, found, exact, back, share = COPY[language]
+    title, hint, warning, unit, cancel, skip, check, invalid, found, exact, back, share, proposed = COPY[language]
     window = ReviewWindow()
     window.failed = False
     result = None
@@ -87,16 +89,24 @@ def review(candidates, language):
                     tab = caption if caption and len(group) <= page_size else f"{caption} {span}".strip()
                     pages.add(page, text=f" {tab} ")
                 generic = generic_label(label, language)
+                suggestion = " ".join((generic or label).split())
                 selected = BooleanVar(window, False)
-                name = StringVar(window, generic or label)
+                name = StringVar(window, suggestion)
                 ttk.Checkbutton(page, variable=selected).grid(row=row, column=0)
                 field = ttk.Entry(page, textvariable=name, width=68, exportselection=False)
                 field.grid(row=row, column=1, sticky="ew", padx=6, pady=3)
-                ttk.Label(page, text=f"{support} {unit}").grid(row=row, column=2, sticky="w")
+                badge = ttk.Label(page, text=f"{support} {unit}")
+                badge.grid(row=row, column=2, sticky="w")
+
+                def show_provenance(*args, name=name, badge=badge, suggestion=suggestion, support=support):
+                    choice = approved_workflow(name.get(), suggestion, support)
+                    badge.configure(text=f"{support} {unit}" if choice and "files" in choice else proposed)
+
+                name.trace_add("write", show_provenance)
                 if generic:
                     ttk.Label(page, text=f"{found} · {label}", foreground="#666666", wraplength=560).grid(
                         row=row + 1, column=1, sticky="w", padx=6)
-                choices.append((selected, name, support, field))
+                choices.append((selected, name, suggestion, support, field))
 
         error = ttk.Label(frame, foreground="#ac2828", wraplength=650)
         error.grid(row=4, column=0, columnspan=3, sticky="w", pady=6)
@@ -108,25 +118,26 @@ def review(candidates, language):
 
         def show_selection():
             approved = []
-            for selected, name, support, field in choices:
+            for selected, name, suggestion, support, field in choices:
                 if not selected.get():
                     continue
-                label = " ".join(name.get().split())
-                if not (2 <= len(label.split()) <= 15 and len(label) <= 90
-                        and label[0].isalpha() and label[-1].isalpha()
-                        and all(ch.isalpha() or ch in " '-→" for ch in label)):
+                choice = approved_workflow(name.get(), suggestion, support)
+                if choice is None:
                     error.configure(text=invalid)
                     pages.select(field.master)
                     field.focus_set()
                     return
-                approved.append({"label": label, "files": support})
+                approved.append(choice)
             if not approved:
                 return
             error.configure(text="")
-            lines = "\n".join(f"•  {item['label']}  ({item['files']} {unit})" for item in approved)
+            lines = []
+            for item in approved:
+                status = f"{item['files']} {unit}" if "files" in item else proposed
+                lines.append(f"•  {item['label']}  ({status})")
             summary.configure(state="normal")
             summary.delete("1.0", "end")
-            summary.insert("1.0", f"{exact}\n\n{lines}")
+            summary.insert("1.0", exact + "\n\n" + "\n".join(lines))
             summary.yview_moveto(0)
             summary.configure(state="disabled")
             pages.grid_remove()

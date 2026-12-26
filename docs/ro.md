@@ -6,6 +6,14 @@ Ada caută activitățile care se repetă în conversațiile tale din Codex sau 
 
 **Începe cu un exemplu fictiv.** Folosește date reale numai într-un mediu aprobat de instituție pentru aceste date. Aplicația poate procesa mesajele la distanță. Tu verifici și semnezi raportul în sistemul clinic. Ada nu interpretează imagini și nu transmite rezultate.
 
+## Analiză fără configurare
+
+Poți încerca [interviul fără instalare](../README.md#descrie-o-activitate-fără-instalare). Descrie pașii unei activități recente, fără date de pacient. Spune ce ai corectat, ce ai mutat în altă aplicație și ce vrei să verifici personal. Dacă ai deja o descriere, poți cere direct un rezumat pentru dezvoltator. Tu decizi ce trimiți.
+
+Cu Ada instalată, poți cere „Analizează cum lucrez. Vreau doar statistici din Codex, fără denumiri”. După acord, în chat ajung numere și categorii prestabilite. Nu se deschide fereastra pentru sugestii. Fișierele din istoric și notițele din memorie se numără separat. Memoria și a doua aplicație cer acord separat. O rectificare nu dovedește o eroare a asistentului.
+
+Dacă lipsește cititorul sau nu ești disponibil pentru întrebări, poți primi un rezumat parțial cu ce se știe și ce rămâne de decis. Analiza nu schimbă preferințele și nu publică nimic.
+
 ## Începe cu un mesaj
 
 Trimite linkul proiectului în Codex sau Claude Code. Ca să începi direct, poți scrie
@@ -39,7 +47,11 @@ Recunoașterea formulărilor echivalente pornește automat. Nu ai de ales un mod
 
 ## În timpul lucrului
 
-**Deschide un chat nou pentru fiecare examinare.** „Caz nou” începe un rezultat separat, dar mesajele anterioare rămân vizibile în același chat și pot influența răspunsul. După „Caz nou”, o rectificare are nevoie de textul la care se referă.
+Poți cere formatul dorit direct în dictare, inclusiv titluri proprii. De exemplu, „Azi vreau text cursiv, fără titluri”. Nu trebuie să schimbi setările.
+
+Dacă Claude Code repetă fragmentele în timp ce dictezi, începe cu „/ada-radstack Dictez pe bucăți, așteaptă să termin”. Pentru conversațiile noi poți cere o singură dată „Activează Ada de la începutul dictării”. După aprobarea ta, [regula opțională](../skills/ada-radstack/assets/report-routing.md) se aplică dictărilor, editărilor, verificărilor și traducerilor de rapoarte în toate proiectele Claude Code. O poți opri cu „Dezactivează regula de dictare pentru Ada”.
+
+Un chat nou separă mai bine examinările. Poți continua și în același chat cu „Caz nou”. Mesajele anterioare rămân vizibile și pot influența răspunsul. După „Caz nou”, o rectificare are nevoie de textul la care se referă.
 
 | Ce spui | Ce ar trebui să se întâmple |
 | --- | --- |

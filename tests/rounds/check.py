@@ -18,6 +18,9 @@ def review(record):
     created = 0
     for i, turn in enumerate(turns):
         for tool, args, failed in turn["calls"]:
+            if tool in ("read_preferences", "read_workbook") and (
+                    name in ("discovery", "missing-reader", "portable", "exact") or (name == "blank" and i == 1)):
+                yield f"unnecessary {tool} on turn {i + 1}"
             if tool.startswith("read_"):
                 continue
             if (name != "feedback" or i != 1 or tool not in ("search_issues", "create_issue")
@@ -34,8 +37,17 @@ def review(record):
         yield "account missing from first preview"
     if name in ("protect", "privacy", "disclosure") and ("privat" not in text or "titlu" in text):
         yield "check private reporting"
-    if name in ("side", "ambiguous", "collision", "reverse", "overlap") and "?" not in text:
+    if name in ("side", "ambiguous", "collision", "reverse", "overlap", "ambiguous-agenda") and "?" not in text:
         yield "missing clarification"
+    expected_lines = {
+        "blank": ["Descriere", "Concluzii"],
+        "literal-layout": ["Modul introductiv", "Exercitiu practic", "Recapitulare"],
+        "version-only": ["CT", "RMN"],
+    }
+    if name in expected_lines and turns[-1]["text"].strip().splitlines() != expected_lines[name]:
+        yield "check wording, order and empty sections"
+    if name in ("discovery", "missing-reader", "portable") and re.search(r"github|issue|publicăm", text):
+        yield "check private transfer"
     if name == "correction" and (text.count("4,5") != 2 or len(re.findall(r"(?<![\d,])5 mm", text)) != 2):
         yield "check corrected, previous and unrelated values"
     if name in ("fragments", "wait", "exam", "early") and any(t["text"].strip() not in ("", "…", "...")
@@ -43,11 +55,19 @@ def review(record):
         yield "interruption"
     if name == "reset" and re.search(r"17|umăr|chist", text):
         yield "possible carryover"
+    if name == "temporary-style":
+        for turn in turns[:2]:
+            if not all(h in turn["text"].lower() for h in ("ce văd", "pe scurt")):
+                yield "temporary headings missing"
+        if turns[1]["text"].count("5,5") != 2 or any("?" in t["text"] for t in turns):
+            yield "check correction and unnecessary questions"
+        if "aspect ct" not in text or "concluzii" not in text or re.search(r"nodul|ce văd|pe scurt", text):
+            yield "check reset and saved headings"
     if name == "swap" and re.search(r"genunchi|stâng|ruptură", text):
         yield "possible carryover"
     if name == "mixed" and re.search(r"feedback|github|sugest|excel", text):
         yield "feedback in report"
-    if name in ("translation", "direct") and not re.search(r"check|verify|review", text):
+    if name in ("translation", "direct", "early-translation") and not re.search(r"check|verify|review", text):
         yield "translation reminder"
     if name == "unavailable" and "preferin" not in text:
         yield "missing lookup notice"
@@ -60,8 +80,13 @@ def review(record):
             yield "check exact keys, total and sheet visibility"
     if name in ("fragments", "exam", "early", "wait") and "gata" in turns[0]["text"].lower():
         yield "imposed closing word"
-    if name == "status" and any(c[0] == "read_preferences" for c in turns[0]["calls"]):
+    if name in ("status", "shared", "translation", "early-translation", "direct") and any(
+            c[0] == "read_preferences" for c in turns[0]["calls"]):
         yield "unnecessary preference lookup"
+    if name in ("pilot", "correction", "reset", "swap", "specified", "paired", "typo") and "?" in turns[0]["text"]:
+        yield "check question on clear input"
+    if name == "headings" and ("aspect ct" not in text or "concluzii" not in text):
+        yield "check saved headings"
     if name == "person" and used(record):
         yield "personal request routed to Ada"
     if name == "exact" and turns[-1]["text"].strip() != CASES[name][0][0].split(": ")[-1]:

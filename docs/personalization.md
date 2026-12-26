@@ -10,6 +10,8 @@ Ada locates the files automatically. It does not retrieve cloud conversations, c
 
 ## How dictation style is proposed
 
+For a [read-only walkthrough](../skills/ada-radstack/references/discovery.md), describe a recent task without opening history. If you request an authorized counts-only scan, the installed reader uses `--counts-only`. It skips phrase mining and the review window. The host can still process the counts remotely. Neither path changes your settings.
+
 The local reader separates explicit instructions in `signals` from patterns in `dictation_style`. Only user turns in supported conversation logs contribute to observed style. Each file contributes at most one vote per pattern. Assistant replies and memory notes are not examples of how a clinician dictates.
 
 A report pasted with a clear request to check, translate, compare or summarize it does not count toward your style. The request itself can still suggest an activity. An unclear request can be missed, so Ada confirms each preference.
@@ -26,7 +28,7 @@ Ada also looks for terms that the clinician uses in the same position in two dis
 
 For familiar work you see a general name such as “Pregătire prezentări congres”, with the wording found shown below it on your screen only. Other suggestions show a representative phrase. The count covers files across the matched variants, with one vote per file. When a file opens with the same three or more turns as another file, those turns count once. Other copies of a conversation can still count twice, so a count is not a number of conversations or cases. A recurring specific phrase can replace a broad prefix with its own count. The reader skips labels that repeat a detected preset exactly. It keeps sequences and requests with extra context. When suggestions are mixed, work terms and ordered steps appear first. Other suggestions remain selectable in “Other ideas”. This is a display preference, not a classifier of clinical relevance.
 
-Select or rename only useful suggestions. The matcher never changes a clinical draft. It uses no downloaded model, external service, saved vocabulary or additional configuration.
+Select or rename only useful suggestions. The preview keeps the file count for the displayed suggestion, including a general name. Changing the wording replaces that count with “Your proposal”. Restoring the original wording restores the count. Extra spaces alone do not change the wording. The matcher never changes a clinical draft.
 
 ## From recurring requests to a private skill
 
@@ -40,6 +42,12 @@ Imagine one conversation contains “Prepare teaching slides from the bibliograp
 Dictation and report checks can use [preset generation](../skills/ada-radstack/scripts/personalize.py). Excel and literature work already follow the full base procedure, so a personal skill is worth creating only for a real difference such as what a row counts. The earlier Excel and literature presets remain supported. A new activity needs no preset. The host drafts its instructions from the approved outcome. Codes, links, tools, credentials and historical commands have no place in that draft.
 
 ## What the local reader can see
+
+The `coverage` table groups automatic selections by app and source, such as `codex_sessions` or `claude_memory`. Each group reports files discovered within the search limits, selected for reading, processed and skipped after selection. Oversized files found during discovery are excluded before selection. Manual picks use `manual_sessions`, `manual_memory` or `manual_other` without a discovery total. The reader reports known gaps in `sample_incomplete`. A missing source cannot prove there was no work.
+
+The `evidence_files` count excludes session files with no remaining user turns after shared openings are removed. Compare a session signal only with the total session evidence files. Treat note signals separately. Counts describe the sample, never error rates or the number of patients.
+
+“Caz nou” and “alt pacient” reset the active dictation in the reader, even before a measurement in the same message. “Te rog, înlocuiește” can signal a correction. “Acum poți să redactezi varianta completă” releases the active dictation. That request alone gives no evidence about future timing. The reader skips familiar one-off requests such as “pentru această versiune” when looking for reusable preferences. Unusual wording can still be missed.
 
 [Source discovery](../skills/ada-radstack/scripts/sources.py) checks known locations under the approved host's configuration directory. The default Codex home is `~/.codex`. The default Claude Code home is `~/.claude`. Absolute local overrides via `CODEX_HOME` and `CLAUDE_CONFIG_DIR` are respected.
 

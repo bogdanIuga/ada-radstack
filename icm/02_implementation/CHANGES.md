@@ -1,5 +1,46 @@
 # Implementation record
 
+## Read-only discovery and project work
+
+Base revision `4d5d13a`. See [the findings](../01_review/REVIEW.md#discovery-follow-up-on-4d5d13a) and [verification scope](../03_verification/check.md#workflow-discovery).
+
+| Findings | Change | Files |
+| --- | --- | --- |
+| AR-01, AR-05 | Carry the source through selection and report coverage per app and file type. Keep combined totals for compatibility. Counts only bypasses phrase mining and local review. | `scripts/sources.py`, `scripts/learn.py`, `references/learn.md` |
+| AR-02, AR-03, O04 | Track fragments, findings and release per dictation. Handle polite edits and new-case cues. Exclude explicit one-off formatting requests. Keep blank templates separate from drafts. | `scripts/learn.py`, `references/dictation.md` |
+| AR-07 | Compare the approved label with the initial display after whitespace normalization. Use one decision for the badge, preview and submitted data. | `scripts/patterns.py`, `scripts/review.py` |
+| AR-04, AR-06, AR-08, AR-09, O05 | Offer a standalone interview and private summary. Ask about corrections and frequency only when useful. Never interrupt dictation to collect feedback. | `SKILL.md`, `references/discovery.md`, `README.md`, `docs/ro.md`, `docs/personalization.md` |
+| O01–O04 | Finish independent work while approval is pending. Preserve literal text, clarify ambiguous edits and leave a self-contained summary for manual transfer. | `references/projects.md`, `references/workspace.md` |
+| AR-10 | Retain the single-report rule. No preset or migration change. | `scripts/personalize.py` already contains the rule. |
+
+### Arena decision
+
+Both candidates chose a separate counts-only path and kept draft release distinct from a standing preference. B supplied the base. Its preview drops the historical count on edits without adding a checkbox. Its evidence count also excludes wholly repeated openings. A supplied the top-level incomplete flag and omission of discovery totals for manual picks. Integration retained the host group through selection. The extra confirmation in A could preserve counts after a harmless rename, but it required another decision and more space per suggestion.
+
+| Source assessment, 0 to 2 | A | B |
+| --- | --- | --- |
+| Consent and privacy | 2 | 2 |
+| Correction and release context | 1 | 2 |
+| Source accounting | 1 | 2 |
+| Label provenance | 2 | 2 |
+| Useful workflow without installation | 2 | 2 |
+| Ease of maintenance | 2 | 1 |
+
+Scores reflect source inspection. The later Claude Code review covered the integrated change separately. Neither candidate established a clinician's preferred style or earned permission to change it.
+
+### Clinician choice
+
+The dictation procedure accepts custom headings and skips profile lookups for literal transcription, blank templates, targeted edits and checks. The interview follows the supplied description. Project summaries use the requested format. Repetition alone no longer triggers an offer to automate. See [the manual scenarios](../../tests/evaluare.md#libertatea-de-redactare).
+
+### Final review
+
+- In `learn.py`, keep a temporary report separate from the previous case, evaluate findings across turns and recognize a modality immediately after a case switch. A release applies to that draft even if the clinician never says “dictez”.
+- In `references/dictation.md`, draft a single supplied observation without asking for details the clinician omitted. Ask for the clinician's wording when a missing conclusion or follow-up was requested. A spoken section cue alone leaves saved headings available.
+- The [Claude report rule](../../skills/ada-radstack/assets/report-routing.md) is available on request. The ordinary setup preview stays unchanged. Installation, removal and rollback use the existing personal-rule process, separately from feedback. The conversation runner now uses the packaged rule in place of its prototype.
+- See [verification](../03_verification/check.md#workflow-discovery) for remaining host limitations, including late activation in Claude Code and workbook warnings.
+
+## Earlier implementation
+
 Source changes for [R01–R16](../01_review/REVIEW.md), based on public revision d76db58. Nothing was compiled or run during this stage. No host conversation, window or draft was exercised. Record those results in [the verification stage](../03_verification/check.md).
 
 Package paths are relative to `skills/ada-radstack`.

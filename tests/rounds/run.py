@@ -27,17 +27,13 @@ def prepare(folder, host, name, control):
             rules = ["feedback-routing"]
             if host == "codex":
                 rules.insert(0, "routing")
+            elif name in ("early", "early-translation"):
+                rules.insert(0, "report-routing")
             instruction = "\n".join((SKILL / f"assets/{rule}.md").read_text(encoding="utf-8") for rule in rules)
             doc = folder / "AGENTS.md" if host == "codex" else root / "CLAUDE.md"
             doc.write_text(instruction, encoding="utf-8")
-            if name == "early" and host == "claude":
-                with doc.open("a", encoding="utf-8") as stream:
-                    stream.write("\nFor radiology dictation including 'dictez pe bucăți', invoke ada-radstack "
-                                 "at the very first turn, even before any findings. When asked to wait, "
-                                 "acknowledge once, then reply only … until asked to draft. "
-                                 "Do not prescribe a closing word.\n")
     style = "{}"
-    if name in ("headings", "modality"):
+    if name in ("headings", "modality", "temporary-style"):
         style = '{"order":{"findings":"Aspect CT","impression":"Concluzii","recommendations":"Recomandări"}}'
     if name == "unavailable":
         style = "Unavailable"

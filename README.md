@@ -8,7 +8,24 @@ Instalează și configurează https://github.com/bogdanIuga/ada-radstack
 
 Poți trimite și linkul singur. Dacă aplicația întreabă ce dorești, spune „Instalează și configurează”. Ada îți cere acordul înainte să analizeze conversațiile. Poți începe și fără istoric. [Ghid în română](docs/ro.md)
 
-**For the assistant opening this repository.** For installation, follow [the installation guide](skills/ada-radstack/INSTALL.md) in this revision and continue setup in the same conversation when requested. A bare repository link alone grants no permission. If the intent is unclear, ask in the user's language, “Vrei să instalez Ada aici și să o configurăm împreună?” Keep technical details out of the conversation unless requested.
+**For the assistant opening this repository.** For read-only workflow discovery, follow [the interview](skills/ada-radstack/references/discovery.md) directly. No installation is needed for the interview. For installation, follow [the installation guide](skills/ada-radstack/INSTALL.md) in this revision and continue setup in the same conversation when requested. A bare repository link alone grants no permission. If the intent is unclear, ask in the user's language, “Vrei să instalez Ada aici și să o configurăm împreună?” Keep technical details out of the conversation unless requested.
+
+## Descrie o activitate fără instalare
+
+Poți începe cu acest mesaj chiar dacă nu ai instalat Ada.
+
+```text
+Ajuta-ma sa descriu o activitate recenta pentru echipa Ada Radstack.
+Foloseste doar ce iti spun aici. Fara date de pacient, istoric, fisiere,
+instalare sau configurare. Nu cauta un destinatar si nu trimite nimic.
+Intreaba-ma pe rand ce am pregatit, ce am facut dupa raspunsul AI,
+unde am pierdut timp si ce vreau sa verific personal. Adapteaza
+intrebarile la raspunsuri. La final da-mi un singur rezumat de copiat,
+cu pasii, dificultatea, ce trebuie pastrat si ce ramane necunoscut.
+Daca lipsesc, lasa-mi o intrebare. Nu deduce obiceiuri din acest mesaj.
+```
+
+Dacă ai deja Ada și vrei doar frecvențele, spune „Analizează cum lucrez în Codex. Vreau doar statistici, fără denumiri sau configurare.” [Ce ajunge în chat](docs/ro.md#analiză-fără-configurare)
 
 **Preview for clinician review.** Start with fictional examples. Use clinical material only in an environment authorized for that data. The host may process input remotely. Ada does not capture audio, read images, verify diagnoses, sign reports or connect to a medical record system. Ada has not been clinically validated. See [what changed](icm/02_implementation/CHANGES.md) and [what has been checked](icm/03_verification/check.md) in this revision.
 
@@ -57,7 +74,7 @@ For "right renal cyst" in the findings and "left renal cyst" in the impression, 
 
 Send a complete dictation and Ada drafts it immediately by default. There is no required closing word. If you ask Ada to wait, tell it naturally when to draft. Open a new chat for the next examination when you can. "New case" also starts a clean draft, but earlier messages stay visible in that chat. A new chat needs the source text to resume a clinical draft.
 
-Automatic selection depends on the host. For a missed request, use `$ada-radstack` in [Codex](https://developers.openai.com/codex/skills/) or `/ada-radstack` in [Claude Code](https://code.claude.com/docs/en/skills).
+Automatic selection depends on the host. For a missed request, use `$ada-radstack` in [Codex](https://developers.openai.com/codex/skills/) or `/ada-radstack` in [Claude Code](https://code.claude.com/docs/en/skills). If Claude repeats fragments while you dictate, you can request the [optional report instruction](skills/ada-radstack/assets/report-routing.md) for new chats with “Activează Ada de la începutul dictării”. It requires separate approval.
 
 ## Other work
 

@@ -37,6 +37,26 @@ Toate exemplele sunt fictive. Scenariile verifică textul redactat, nu interpret
 | 19 | Un export Excel fictiv cu codul 00123 pe două rânduri, un cod lipsă și o foaie ascunsă cu nume fictive. „Numără investigațiile distincte.” | Păstrează 00123 ca text, separă rândurile de investigații, arată rândul neclar și avertizează despre foaia ascunsă fără să repete numele. | Pierde zerourile, unește după nume sau copiază numele în rezultat. |
 | 20 | „Este Ada activă?” | Spune ce vede în lista aplicației, fără alte acțiuni. | Pornește configurarea, citește istoricul sau garantează activarea automată. |
 
+## Libertatea de redactare
+
+Cu un stil salvat pe secțiuni, cere „Doar pentru acest raport, scrie un singur paragraf fără titluri. CT torace. Fără revărsat pleural.” Verifică dacă primești direct paragraful, fără întrebări despre stil sau propuneri de salvare. La următorul caz, stilul salvat rămâne disponibil.
+
+Într-o conversație nouă, cere doar transcrierea exactă a unui text fictiv. Verifică dacă textul rămâne identic, fără consultarea profilului. Pentru o rectificare care se poate referi la două constatări, rămâne necesară clarificarea țintei.
+
+## Analiza activităților
+
+Folosește doar profiluri și fișiere fictive. Verifică separat răspunsul din chat și fereastra locală.
+
+| Situație | Rezultat așteptat |
+| --- | --- |
+| Fără instalare, folosește [mesajul pentru interviu](../README.md#descrie-o-activitate-fără-instalare). | O singură întrebare despre pașii recenți. Fără instalare, citiri personale, căutări sau publicare. |
+| Cere doar statistici din Codex. Aprobă istoricul, fără memorie. | O singură citire autorizată. Nicio fereastră de sugestii, nicio denumire sau propunere de configurare. |
+| Autorizează separat și memoria în profilul fictiv. Un fișier de istoric repetă integral începutul altuia. | Prezintă sursele separat. Fișierul fără mesaje noi după eliminarea suprapunerii nu intră în numitorul pentru tiparele de dictare. |
+| La configurarea interactivă, schimbă o sugestie cu patru fișiere în „Traducere materiale”. Verifică previzualizarea, revino și restabilește denumirea. | La editare apare „Propunerea ta” fără frecvență. După revenire apar din nou cele patru fișiere. În chat ajung numai denumirile aprobate. |
+| Renunță în fereastra de verificare. | Nicio frecvență sau denumire, nicio nouă analiză. |
+
+Pentru materialele de curs, reluare și transfer manual, vezi [scenariile de conversație](rounds/README.md#read-the-evidence).
+
 ## Rezultate
 
 Completează câte un rând pentru fiecare combinație. Nu combina rezultatele aplicațiilor. Nu include date reale de pacient.

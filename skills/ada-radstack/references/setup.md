@@ -6,7 +6,7 @@ If Python 3.10+ is unavailable, skip helper commands. Ask for one recurring task
 
 ## Learn the workflow
 
-Use only the installed profile helper for saved preferences. If it cannot run, say that the saved settings could not be checked. Never open profile files directly or infer that a setting is absent.
+For a shared account, start with the interview in this chat. Skip history, profile lookups and saving. For a personal account use only the installed profile helper for saved preferences. If it cannot run, say that the saved settings could not be checked. Never open profile files directly or infer that a setting is absent.
 
 1. Read saved preferences for the active directory with `show --scopes` if available. Respect the current personal skill. Ask only what is missing, for example “Cum dictezi de obicei și cum vrei să arate rezultatul?” Accept an answer without examples. If asking for a sample, request fictional or de-identified text. Never enumerate folders, read history or search for reports.
 2. With permission, inspect the specific blank templates or synthetic before/after pairs they select. Compare heading order, verbatim vs edited style, language and diacritics. If the clinician names headings such as “Aspect CT, Concluzii, Recomandări”, match them to the [available headings](#preference-commands) and confirm the order. Save only the headings, never text beneath them. Discard sample facts. Infer only presentation. Keep language on auto unless explicitly chosen. Confirm exceptions instead of inferring them from a folder name. If no examples are available, use the synthetic example in [dictation](dictation.md).
@@ -54,7 +54,9 @@ Use ordinary skill discovery by default. Offer each applicable choice once in th
 - [Radiology work](../assets/routing.md), Codex only. “Vrei să folosesc Ada automat pentru dictări, verificări și proiecte de radiologie în toate conversațiile noi din Codex? Spune «Da, pentru dictări». Celelalte activități rămân neschimbate.”
 - [Feedback](../assets/feedback-routing.md), Codex or Claude Code. “Vrei ca «o sugestie pentru Ada» să deschidă direct Ada Radstack în conversațiile noi, fără să caut un destinatar? Spune «Da, pentru feedback». Publicarea cere acord separat.”
 
-In a grouped preview require explicit approval for each named rule. A bare “da”, silence or refusal leaves the rules unchanged. Say which rules were enabled or skipped without asking again. For a direct request like “Activează regula de feedback pentru Ada” or “Dezactivează regula de feedback pentru Ada”, preview just that change and its scope. A “da” to that single question suffices. Skip the interview. Neither rule authorizes publication.
+Only on request in Claude Code, e.g. “Activează Ada de la începutul dictării”, use the [report rule](../assets/report-routing.md) for dictation, edits, report checks and translations. Explain that it applies across projects in new chats. Keep it out of the setup offer. Never add it with the feedback rule by default.
+
+In a grouped preview require explicit approval for each named rule. A bare “da”, silence or refusal leaves the rules unchanged. Say which rules were enabled or skipped without asking again. For a direct request like “Activează regula de feedback pentru Ada” or “Dezactivează regula de feedback pentru Ada”, preview just that change and its scope. A “da” to that single question suffices. Skip the interview. No rule authorizes publication.
 
 1. Use only the active app's verified absolute personal location. In Codex use the nonempty `AGENTS.override.md` under `CODEX_HOME` or `~/.codex`, otherwise `AGENTS.md` there. Never create an override. In Claude Code use only `CLAUDE.md` under `CLAUDE_CONFIG_DIR` or `~/.claude`. Never edit a project file, a linked or managed path, memory, enabled flags or the other app.
 2. Check the selected file and markers before writing. Skip an identical install or an absent removal. If the file is missing, create it only for an approved install, with just the approved block. Otherwise append the block on new lines only when absent. For a Codex removal with an active override, check the inactive personal file read-only for a remaining copy and report it separately.
@@ -63,7 +65,7 @@ In a grouped preview require explicit approval for each named rule. A bare “da
 
 ## Check activation
 
-Use this at the end of setup, after installation and for an explicit status request. It is read-only. Do not scan history, ask for a sample, change settings or run a second host process.
+Use this at the end of setup, after installation and for an explicit status request. Check only the current skill catalog. Skip saved preferences, history, sample requests, settings changes and second host processes.
 
 1. Check the current host's available skills for `ada-radstack` and the personal skills just approved. On a standalone status request include the visible `ada-my-*` entries. Use the host's native refresh if exposed, such as Codex `skills/list` with `forceReload` for the working directory. Otherwise use the current skill catalog. Match names, enabled state and personal scope or installed paths when available. Stop on duplicates or an unexpected source. Respect disabled and managed skills.
 2. Distinguish files saved on disk from skills actually listed by the host. A matching file, a global rule or an explicit mention cannot prove automatic activation. If the catalog is unavailable or stale, say visibility is unconfirmed and suggest one fresh chat. Never install a second copy, start onboarding again or enable a disabled skill to make this check pass.

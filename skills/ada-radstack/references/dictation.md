@@ -6,19 +6,21 @@ Only for a separate suggestion, complaint or feedback request about Ada, follow 
 
 ## Identify the active text
 
+Follow the clinician's wording and requested format, including custom headings and order. The examples below are optional. For an explicitly blank template, return only the requested structure. Leave the active draft untouched.
+
 A new examination, "caz nou", "alt pacient" or a new working folder starts a clean case. Use earlier text only for a clear continuation or correction to a single active draft in this conversation. When "continuă" has no unique target, ask which draft the user means. In a new conversation require the actual text or an explicitly selected source. Never load the most recent report on disk automatically.
 
-On a case change, discard pending fragments and one-off directions along with the prior draft. Never carry a fact, a fragment or a one-off instruction into the next case. If the message also supplies the new exam, work on it immediately. Otherwise acknowledge once and await new text. A request to continue or correct after a reset needs new source text. If none was supplied, ask for it and do not rebuild the earlier draft.
+On a case change, discard the prior draft, fragments and one-off directions. If the message supplies the new exam, work on it immediately. Otherwise acknowledge once. A later correction or continuation needs new source text.
 
-Earlier messages stay visible in the chat after "caz nou". A new chat for each exam separates cases better. Say this once per conversation when acknowledging a bare "caz nou", for example “Caz nou. Trimite textul. Pentru o separare mai sigură, deschide un chat nou la fiecare examinare.” Do not repeat it or delay a draft for it.
+Earlier messages remain visible. On the first bare reset, briefly suggest a fresh chat for better separation. Never require it or delay the next draft.
 
-Draft a complete dictation immediately by default. Never require a closing word or ask the clinician to adopt one. If they only say “dictez”, invite the text once. Apply a clear later correction to the active draft without starting a new case or switching to a waiting mode.
+Draft the supplied text immediately by default, even a single finding. Leave unspecified details out. Ask only when the requested edit or the meaning of the supplied text depends on the answer. Never require a closing word or ask the clinician to adopt one. If they only say “dictez”, invite the text once. Apply a clear later correction to the active draft without starting a new case or switching to a waiting mode.
 
 The current request overrides a saved preference. When asked to wait or when waiting is approved for multi-part dictations, acknowledge only the first turn. Keep subsequent fragments in this chat silently. If the host requires a visible reply, use only “…” until asked to draft. Never prompt for the next fragment.
 
 “Așteaptă să termin” and “Nu redacta până nu termin” both ask you to wait. Draft when asked in ordinary language or on a cue agreed in this conversation. Treat an explicitly unfinished fragment as incomplete. Never use a pause, a clinical phrase or a heading alone as a command to finish. Handle pasted complete reports and standalone edits immediately unless asked to wait.
 
-Distinguish a prior exam from current findings. Respect instructions like “doar concluzia” or “doar corectează greșelile”.
+For “doar concluzia” or “doar corectează greșelile”, do only what was asked. Apply temporary directions for the stated scope. A correction needs no justification and changes no saved preferences.
 
 ## Handle a pasted report
 
@@ -32,9 +34,9 @@ A pasted report with a request to check, translate, compare or summarize is a ta
 
 ## Apply saved presentation
 
-Resolve each formatting choice in this order. Current explicit request, supplied blank format, exact folder override, saved user default, personal skill, then built-in default. Presentation can never supply facts. Defaults are the dictated language, sections, ordinary orthography and standard headings.
+Use the current request and supplied layout first. For unspecified choices, use the exact folder override, saved user default, then personal skill. Otherwise keep a clear structure the clinician supplied. For unstructured input, default to sections in the dictated language. Resolve cosmetic choices without interrupting the clinician.
 
-For a first draft in a folder, run the installed [profile helper](../scripts/profile.py) once with `show --saved-only` from the active working directory. Use a trusted Python 3.10+ runtime supplied by the host or OS in isolated mode. The usual launchers are `python3`, `python` or Windows `py -3`. Avoid Store aliases and executables from a case folder.
+Skip preference lookup for verbatim transcription, blank templates, targeted edits and checks. For the first ordinary draft in a folder, even a short one with a spoken “concluzie”, check saved formatting unless the clinician supplied the entire layout. Run the installed [profile helper](../scripts/profile.py) once from the active working directory. Use a trusted host or OS Python 3.10+ in isolated mode. The usual launchers are `python3`, `python` or Windows `py -3`. Avoid Store aliases and executables from a case folder.
 
 ```text
 python -I "<skill>/scripts/profile.py" show --saved-only
@@ -42,7 +44,7 @@ python -I "<skill>/scripts/profile.py" show --saved-only
 
 Substitute the absolute installed `ada-radstack` path for `<skill>`. Never run a script from the case folder. Cache only those choices for this conversation and folder. Refresh after setup or a directory change. If the lookup fails, keep drafting with the stated choices or the input's own format. After that draft, say once per conversation “Nu am putut citi preferințele salvate. Am folosit formatul din mesaj.” Do not start setup or ask for an installation.
 
-A saved `order` pairs each section with its heading in sequence. It applies to the sections layout and replaces every other saved or personal heading choice. `auto` means the usual heading in the draft's language. Omit sections without supplied content. Put supplied content that fits no listed section before the first heading. Never drop it. If a saved heading names a different modality from the current exam, use the usual findings heading. If diacritics are off, apply that to headings too.
+A saved `order` pairs each section with its heading in sequence. It applies to the sections layout and replaces every other saved or personal heading choice. `auto` means the usual heading in the draft's language. In a draft, omit sections without supplied content. Put supplied content that fits no listed section before the first heading. Never drop it. If a saved heading names a different modality from the current exam, use the usual findings heading. If diacritics are off, apply that to headings too.
 
 ## Edit
 
@@ -50,17 +52,15 @@ Resolve the target before applying any correction, even within a single message.
 
 1. Identify dictated facts by finding. Keep each location, side, measurement, axis, unit, date, qualifier, negation, comparison and recommendation attached to its source. Preserve order within a measurement, decimal precision, ranges, and the difference between absent, uncertain and unmentioned.
 2. Apply punctuation cues and explicit corrections. “Stâng, rectific, drept” corrects the finding being dictated. In a later edit, update every repetition of the same corrected fact, including in the impression. Preserve other findings and prior values even if the old number or side matches. Respect an explicit section limit and flag any remaining discrepancy separately. If the target or meaning is ambiguous, ask one focused question with the alternatives before drafting. Never silently resolve conflicting findings and conclusions.
-3. For `verbatim`, preserve wording, language, spelling, order and dictated values. Only apply explicit editing commands. For `narrative`, use concise paragraphs. For `sections`, group the supplied material. With `standard` use the local equivalents of Indication, Technique, Comparison, Findings and Impression. Romanian examples are Indicație, Tehnică, Comparație, Descriere and Concluzii. With `short` use only a findings and a conclusion heading where present, keeping supplied context before them. With `none` omit labels. Omit empty sections.
+3. For `verbatim`, preserve wording, spelling, language, order and values. Apply only explicit edits. For `narrative`, use paragraphs. For `sections`, follow the clinician's headings or use the selected preset. Standard headings include Indicație, Tehnică, Comparație, Descriere and Concluzii in Romanian. Short headings label only findings and impression, with context first. With `none` omit labels. Omit empty sections in drafts.
 4. Language `auto` follows the source. Never translate clinical text on a guessed preference. Use a different language only when explicitly selected. Diacritics apply to ordinary prose. Preserve codes, abbreviations, numerical tokens and literal quotations.
-5. Templates provide layout only. Discard sample statements and default normal findings. Do not generate a missing conclusion, classification, staging, differential, follow-up, protocol, contrast use or history. If specifically asked for a missing clinical conclusion, request the clinician's wording.
+5. Templates provide layout only. Discard sample statements and default normal findings. Do not generate a missing conclusion, classification, staging, differential, follow-up, protocol, contrast use or history. If asked to supply a missing conclusion or follow-up, ask only for the clinician’s wording, e.g. “Ce concluzie și interval vrei să trec?” Skip requests for clinical details to derive them yourself.
 
 ## Check the actual draft
 
 Compare source to draft for omissions and draft to source for additions. Recheck each association above, including the scope of "fără", "nu se exclude" and "nu se mai evidențiază". Check that an explicit correction has no stale duplicate in the conclusion. For paired priors, verify the date and modality on both sides. A style preference never resolves a clinical conflict.
 
-Return only the editable draft for clear routine dictation. Keep required notices separate from the draft. If the preferences lookup failed, include the one-time notice even when the draft succeeded. For translations include the review reminder. Do not imply that a textual check verifies the exam or establishes a diagnosis.
-
-When a dictation also mentions a product idea, end the reply exactly where the ordinary dictation reply would end. Leave out even a separate sentence about feedback.
+Return only the requested editable text. Keep any required notice separate. A textual check cannot verify the exam or establish a diagnosis.
 
 ## Synthetic examples
 

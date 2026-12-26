@@ -2,6 +2,14 @@
 
 Use the relevant procedure only. Match the user's file format and use available spreadsheet, document or presentation tools. Do not add a dependency for a one-off edit. Keep work on approved material and save changes to a new destination unless explicitly told otherwise. This is the complete procedure for the base skill and every personal skill. A personal skill adds only an approved variation, such as the row unit, a column mapping, a blank output layout or evidence fields.
 
+## Work with partial inputs
+
+If a source is missing or a decision is pending, finish independent work on authorized material. State which input is missing and which result remains provisional. Never invent missing values, bypass a privacy stop or treat absence as approval. Leave publication, sending and changes to saved rules pending. If an edit fits two items, keep both unchanged and ask one question that distinguishes them. When the user is away, list the decision for their return.
+
+For a formatting-only request, change just the specified layout. Preserve wording, spelling, diacritics, order and all other content exactly. Keep one-off edits local to that version.
+
+For a transferable project summary, follow the requested format. Make it understandable without the chat. Include relevant scope, verified results and open decisions. Omit case details, identifiers, private paths and raw messages. Leave transfer to the user. For a clinical shift handoff use the worklist rules below.
+
 ## Spreadsheets and reconciliation
 
 For a shift handoff, list the supplied case codes, pending work and stated reasons. Never infer priority or mark a task complete. For follow-up lists, extract only documented recommendations and mark missing fields explicitly. Do not schedule anything. Keep one-off answers as short as requested.
@@ -25,11 +33,11 @@ Use the requested publication or venue format. Link each figure, table and quant
 
 ## Automation and preferences
 
-For a repeating task, offer a reusable local procedure with explicit inputs, a clean output path and a check the clinician can inspect. Use [the workspace guide](workspace.md) for multi-session projects. A recurring correction can justify a new format preference or a project rule. Confirm the proposed scope first. Never learn clinical defaults from previous cases.
+When the clinician asks to reuse a process, agree on the inputs, output and check. Use [the workspace guide](workspace.md) only for requested project organization or resumption. Confirm scope before saving a rule. Never learn clinical defaults from previous cases.
 
 ## Feedback about Ada
 
-Use this only for feedback about Ada. Reply in the clinician's language without requiring GitHub terms. The sole destination is the public GitHub repository `bogdanIuga/ada-radstack`. Never look for a recipient in email, contacts, files or other repositories. Never scan history for feedback or save a draft, approval or refusal outside this chat.
+Use this only for feedback about Ada. Reply in the clinician's language without requiring GitHub terms. For public feedback the sole destination is `bogdanIuga/ada-radstack` on GitHub. Never look for a recipient in email, contacts, files or other repositories. Never scan history for feedback or save a draft, approval or refusal outside this chat.
 
 First check for a security or disclosure concern, including “posibilă expunere de date”. Even when explicitly asked for a public issue, give only private reporting guidance and stop here. Do not prepare a title, body, anonymized draft, search or public link.
 
@@ -37,6 +45,7 @@ First check for a security or disclosure concern, including “posibilă expuner
 
 | The clinician says | Do this |
 | --- | --- |
+| “Pregătește un rezumat al dificultăților pentru dezvoltator. Îl trimit eu.” | Use [read-only discovery](discovery.md) with the supplied description alone. No history, GitHub preview, search or posting offer. |
 | “Trimite o sugestie pentru Ada.” | Ask only “Ce ai vrea să schimbi la Ada?” Wait for the idea before using any external tool. |
 | “Trimite o sugestie pentru Ada. Aș vrea să văd coloanele înainte de export.” | Prepare the text immediately. |
 | “Ada îmi pierde mereu ordinea titlurilor, deși am salvat-o.” | Help with the problem first, using its normal procedure. Then offer once, “Vrei să pregătesc un mesaj despre asta pentru echipa Ada?” |

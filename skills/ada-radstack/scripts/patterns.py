@@ -83,6 +83,17 @@ def is_work(label: str) -> bool:
     return "→" in label or bool(WORK_TERMS.search(label))
 
 
+def approved_workflow(label: str, suggestion: str, support: int) -> dict | None:
+    label = " ".join(label.split())
+    if not (2 <= len(label.split()) <= 15 and len(label) <= 90
+            and label[0].isalpha() and label[-1].isalpha()
+            and all(ch.isalpha() or ch in " '-→" for ch in label)):
+        return None
+    if label == suggestion:
+        return {"label": label, "provenance": "historical", "files": support}
+    return {"label": label, "provenance": "user-proposed"}
+
+
 def generic_label(label: str, language: str) -> str | None:
     """Name familiar work without the wording found in history. Return None if a step is unfamiliar."""
     names = _GENERIC[language]

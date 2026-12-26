@@ -52,12 +52,17 @@ class _Scan:
                     self.entries -= 1
                     if not entry.name.startswith("."):
                         yield entry.name
+        except PermissionError:
+            self.truncated = True
         except (OSError, ValueError):
             return
 
     def add(self, candidate):
         try:
             path, info = self.checked_path(candidate)
+        except PermissionError:
+            self.truncated = True
+            return
         except (OSError, ValueError):
             return
         if info.st_nlink == 1 and info.st_size:
@@ -102,6 +107,11 @@ def _claude(sessions, memory, projects):
     for name in sessions.names(projects):
         try:
             path, info = sessions.checked_path(projects / name, directory=True)
+        except PermissionError:
+            sessions.truncated = True
+            if memory is not None:
+                memory.truncated = True
+            continue
         except (OSError, ValueError):
             continue
         folders.append((info.st_mtime_ns, path))
@@ -123,12 +133,14 @@ def discover(source, roots, checked_path, limit, max_size, include_memory=False)
     hosts = ("codex", "claude") if source == "both" else (source,)
     sessions = {host: _Scan(checked_path) for host in hosts}
     memory = {host: _Scan(checked_path) for host in hosts} if include_memory else {}
+    unavailable = 0
     for host in hosts:
         try:
             variable, default = roots[host]
             location = os.getenv(variable, str(Path.home() / default))
             root, _ = checked_path(host_root(location), directory=True)
         except (OSError, RuntimeError, ValueError):
+            unavailable += 1
             continue
         if host == "codex":
             _codex_sessions(sessions[host], root / "sessions")
@@ -144,6 +156,8 @@ def discover(source, roots, checked_path, limit, max_size, include_memory=False)
                for scan in groups.values()]
     eligible = sum(map(len, ordered))
     counts["oversized"] = sum(counts.values()) - eligible
+    counts["hosts_unavailable"] = unavailable
     counts["discovery_truncated"] = eligible > limit or any(scan.truncated for scan in groups.values())
-    paths = (item[1] for row in zip_longest(*ordered) for item in row if item is not None)
-    return list(islice(paths, limit)), counts
+    selected = ((key, item[1]) for row in zip_longest(*ordered)
+                for key, item in zip(groups, row) if item is not None)
+    return list(islice(selected, limit)), counts

@@ -10,6 +10,7 @@ import re
 import stat
 import sys
 from collections import Counter
+from dataclasses import dataclass, field
 from itertools import takewhile
 
 
@@ -84,7 +85,9 @@ def options(argv):
     mode.add_argument("--file", action="append", metavar="PATH")
     parser.add_argument("--source", choices=(*ROOTS, "both"), action="append")
     parser.add_argument("--include-memory", action="store_true")
-    parser.add_argument("--review", choices=("ro", "en"), help="Review candidate labels on this computer.")
+    sharing = parser.add_mutually_exclusive_group()
+    sharing.add_argument("--review", choices=("ro", "en"), help="Review candidate labels on this computer.")
+    sharing.add_argument("--counts-only", action="store_true", help="Count known categories without mining labels.")
     args = parser.parse_args(argv)
     if args.source:
         args.source, = args.source
@@ -188,13 +191,17 @@ NEGATED_REQUESTS = {
 
 FOLD = str.maketrans("ăâîșşțţ-", "aaisstt ")
 CLAUSES = re.compile(r"[\n\r.,;:!?]+|\b(?:but|dar|ci|si|and)\b")
+ONE_OFF = re.compile(
+    r"\b(?:doar acum|de data (?:asta|aceasta)|pentru (?:acest (?:caz|raport|document)|"
+    r"aceasta versiune|versiunea (?:asta|aceasta))|just this once|this time only|"
+    r"(?:only )?for this (?:case|report|version|document))\b")
 
 
 def signals(text):
     for line in io.StringIO(text):
         if 6 <= len(line) <= MAX_LINE:
             folded = line.strip().casefold().translate(FOLD)
-            if folded.startswith((">", "`", "„", '"')) or re.match(
+            if ONE_OFF.search(folded) or folded.startswith((">", "`", "„", '"')) or re.match(
                     r"(?:explain|what|when|why|how|define|explica|ce inseamna|cand|de ce|cum)\b", folded):
                 continue
             for clause in CLAUSES.split(folded):
@@ -275,8 +282,25 @@ HEADING = re.compile(
     r"(?P<findings>descriere|constatari|rezultat|findings)|(?P<impression>concluzi[aei]|impression|conclusions?))"
     r"(?:[ \t]*:|[ \t]*\n)\s*(?=\w)")
 CONCLUSION = re.compile(r"\b(?:concluzi[aei]|impression|conclusions?)\b[,: ]+\w")
-PART = re.compile(r"^(?:continui|continuare|continuing|continuation|(?:partea|part) \d+)\b")
-EDIT = re.compile(r"^(?:rectific|corectie|corecteaza|inlocuieste|de fapt|correction|i meant|replace)\b")
+PART = re.compile(r"^(?:continui|continua|continuare|continue|continuing|continuation|(?:partea|part) \d+)\b")
+ADDITION = re.compile(r"^(?:(?:de fapt[, ]+)?(?:mai )?(?:adaug|adauga|completez|completeaza)|"
+                      r"(?:also )?add|addition)\b")
+COURTESY = re.compile(
+    r"^(?:(?:te rog(?: frumos)?|va rog|poti|puteti|ai putea|ati putea|vreau|as vrea|"
+    r"scuze|please|can you|could you|would you)[ ,!:]+(?:sa |to )?)+")
+CASE = re.compile(
+    r"^(?:caz nou|alt caz|cazul urmator|urmatorul caz|alt pacient|alta pacienta|pacient(?:a)? nou(?:a)?|"
+    r"(?:another|new|next) (?:patient|exam(?:ination)?|case(?! stud(?:y|ies)\b)))\b[\s.,:;!–—-]*")
+EDIT = re.compile(
+    r"^(?:rectific(?:a|i)?|corectez|corectie|corecteaza|corectezi|inlocuiest[ei]|"
+    r"de fapt(?![, ]+(?:mai )?(?:adaug|adauga|completez|completeaza)\b)|"
+    r"am gresit|(?:am vrut|voiam) sa spun|correction|i meant|replace)\b")
+RELEASE = re.compile(
+    r"(?:acum )?(?:(?:poti|puteti) (?:sa )?)?(?:(?:redact|gener)(?:a|eaza|ezi)|scri[ei])"
+    r"(?: (?:acum|direct|imediat))?(?: (?:raportul|textul|varianta|versiunea)"
+    r"(?: (?:complet(?:a)?|final(?:a)?))?)?(?: (?:acum|direct|imediat))?|"
+    r"(?:now )?(?:you (?:can|may) )?(?:draft|write)(?: (?:it|the (?:complete |final )?"
+    r"(?:report|draft|version)|my report))?(?: (?:now|immediately|right away))?")
 OPENING = re.compile(r"^(?:dictez|dictating|dictation)\b[^?!\n]{0,60}$")
 SENTENCE = re.compile(r"\b\w+(?:[ \t]+\w+){2}\.(?=\s|$)")
 STRUCTURED = re.compile(
@@ -291,6 +315,26 @@ TASK = re.compile(
     r"check|review(?! of)|proofread|translate|compare|summari[sz]e|correct)\b|"
     r"\braport\w* (?:unui|unei|altui) (?:coleg\w*|medic)\b|\bcolleague")
 ANNOUNCED = re.compile(r"\b(?:raport\w*|rapoart\w*|text\w*|reports?|mai jos|urmato\w*|below|following)\b")
+
+
+@dataclass
+class _Dictation:
+    parts: list[str] = field(default_factory=list)
+    released: bool = False
+
+    @property
+    def findings(self):
+        return has_findings("\n".join(self.parts))
+
+    def accepts(self, text, finding, headings):
+        if self.released:
+            return False
+        if not self.parts:
+            return bool(finding or REPORT.match(text))
+        if headings[:1] == ["impression"] or CONCLUSION.match(text):
+            return True
+        return (finding and not REPORT.search(text) and "findings" not in headings
+                and not CONCLUSION.search(self.parts[-1]) and not text.endswith("?"))
 
 
 def has_findings(text):
@@ -313,18 +357,31 @@ def dictation_style(messages):
     pasted = False
     for message in messages:
         text = message.strip().casefold().translate(FOLD)
-        if active and text == active[-1]:
+        control = COURTESY.sub("", text)
+        boundary = CASE.match(control)
+        if boundary:
+            active = _Dictation()
+            reports.append(active)
+            pasted = False
+            text = control[boundary.end():]
+            control = COURTESY.sub("", text)
+            if not text:
+                workflows.append(None)
+                continue
+        if active and active.parts and text == active.parts[-1]:
             workflows.append(None)
             continue
         headings = [match.lastgroup for match in HEADING.finditer(text)]
         finding = has_findings(text)
-        starts_report = REPORT.search(text) or "findings" in headings
+        one_off = ONE_OFF.search(text)
         announced, pasted = pasted, False
-        editing = active and EDIT.match(text)
-        if TASK.search(text) and (not editing or ANNOUNCED.search(text)):
+        editing = EDIT.match(control)
+        if TASK.search(text) and (not (active and editing) or ANNOUNCED.search(text)):
             pasted = bool(not finding and ANNOUNCED.search(text))
             active = None
             request = request_only(message) if finding else message
+            if one_off:
+                request = None
             workflows.append(request)
             if request:
                 requests.update(signals(request))
@@ -333,30 +390,42 @@ def dictation_style(messages):
             pasted = True
             workflows.append(None)
             continue
-        requests.update(signals(message))
-        if editing:
-            if len(active) > 1 or has_findings(active[0]):
+        if one_off:
+            if boundary or (not editing and (REPORT.search(text) or "findings" in headings)):
+                active = _Dictation([text])
+            workflows.append(None)
+            continue
+        if editing and (active or finding):
+            if active and active.findings:
                 styles.add("corrections")
-        elif active and (headings[:1] == ["impression"] or CONCLUSION.match(text)
-                         or (PART.match(text) and (finding or CONCLUSION.search(text)))
-                         or (finding and not starts_report and not CONCLUSION.search(active[-1])
-                             and not text.endswith("?"))):
-            active.append(text)
-        elif (starts_report and finding) or OPENING.match(text):
-            active = [text]
+            workflows.append(None)
+            continue
+        if active and RELEASE.fullmatch(control.rstrip(" .!?")) and active.findings:
+            active.released = True
+            styles.add("draft-release")
+            workflows.append(None)
+            continue
+        continuation = (PART.match(control) or ADDITION.match(control)) and (
+            finding or CONCLUSION.search(text))
+        requests.update(signals(message))
+        if active and (continuation or active.accepts(text, finding, headings)):
+            if not active.released:
+                active.parts.append(text)
+        elif (finding and (REPORT.search(text) or "findings" in headings)) or OPENING.match(text):
+            active = _Dictation([text])
             reports.append(active)
-        else:
+        elif not boundary:
             active = None
-        workflows.append(None if active else message)
+        workflows.append(None if active or boundary else message)
 
     for report in reports:
-        text = "\n".join(report)
+        text = "\n".join(report.parts)
         if not has_findings(text):
             continue
         headings = [match.lastgroup for match in HEADING.finditer(text)]
         conclusion = "impression" in headings or CONCLUSION.search(text)
         prose = not headings and not conclusion and len(SENTENCE.findall(text)) >= 2
-        if len(report) > 1:
+        if len(report.parts) > 1:
             styles.add("multi-message")
         elif not PART.match(text) and (conclusion or prose):
             styles.add("single-message")
@@ -376,7 +445,19 @@ def shared_opening(turns, earlier):
     return longest if longest >= MIN_SHARED_TURNS else 0
 
 
-def aggregate(names, miner=None):
+def manual_sources(names):
+    kinds = {".jsonl": "manual_sessions", ".md": "manual_memory", ".txt": "manual_memory"}
+    return [(kinds.get(Path(name).suffix.lower(), "manual_other"), name) for name in names]
+
+
+def aggregate(selected, miner=None, discovery=None):
+    totals = Counter(key for key, _ in selected)
+    groups = [key for key in discovery if key.endswith(("_sessions", "_memory"))] if discovery else totals
+    coverage = {}
+    for key in groups:
+        coverage[key] = {"selected": totals[key], "processed": 0, "evidence_files": 0}
+        if discovery:
+            coverage[key]["discovered"] = discovery[key]
     openings = []
     overlapping = 0
     counts = Counter()
@@ -384,9 +465,9 @@ def aggregate(names, miner=None):
     style_counts = Counter()
     seen = set()
     contents = set()
-    read = 0
     remaining = MAX_TOTAL
-    for name in names[:MAX_FILES]:
+    for key, name in selected[:MAX_FILES]:
+        source = coverage[key]
         try:
             path, info = checked_path(name)
             identity = (info.st_dev, info.st_ino)
@@ -405,47 +486,60 @@ def aggregate(names, miner=None):
             if digest in contents:
                 continue
             contents.add(digest)
-            messages = user_messages(data, path.suffix.lower())
-            if path.suffix.lower() == ".jsonl":
+            suffix = path.suffix.lower()
+            messages = user_messages(data, suffix)
+            if suffix == ".jsonl":
                 turns = [hashlib.sha256(" ".join(message.casefold().split()).encode("utf-8", "surrogatepass")).digest()
                          for message in messages]
                 shared = shared_opening(turns, openings)
                 openings.append(turns)
                 overlapping += bool(shared)
                 messages = messages[shared:]
+                if not messages:
+                    source["processed"] += 1
+                    continue
                 styles, messages, requests = dictation_style(messages)
                 counts.update(requests)
                 style_counts.update(styles)
                 if miner is not None and messages:
                     miner.add(messages)
             else:
-                note_counts.update({key for message in messages for key in signals(message)})
-            read += 1
+                note_counts.update({signal for note in messages for signal in signals(note)})
+            source["processed"] += 1
+            source["evidence_files"] += 1
         except (OSError, ValueError, OverflowError):
             continue
-    return {"files_read": read, "files_skipped": len(names) - read,
+    for source in coverage.values():
+        source["skipped"] = source["selected"] - source["processed"]
+    read = sum(source["processed"] for source in coverage.values())
+    incomplete_discovery = discovery and any(discovery.get(key) for key in (
+        "oversized", "discovery_truncated", "hosts_unavailable"))
+    return {"files_read": read, "files_skipped": len(selected) - read,
+            "sample_incomplete": read < len(selected) or bool(incomplete_discovery),
             "files_overlapping": overlapping, "signals": counts,
-            "dictation_style": style_counts, "note_signals": note_counts}
+            "dictation_style": style_counts, "note_signals": note_counts, "coverage": coverage}
 
 
 def main(argv):
     args = options(argv)
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from patterns import WorkflowMiner
-
     discovery = None
     if args.auto:
         from sources import discover
-        names, discovery = discover(args.source, ROOTS, checked_path, MAX_FILES, MAX_FILE, args.include_memory)
-    elif args.pick:
-        names = pick(args.source)
+        selected, discovery = discover(args.source, ROOTS, checked_path, MAX_FILES, MAX_FILE, args.include_memory)
     else:
-        names = args.file
-    miner = WorkflowMiner()
-    result = aggregate(names, miner)
+        selected = manual_sources(pick(args.source) if args.pick else args.file)
+
+    miner = None
+    if not args.counts_only:
+        from patterns import WorkflowMiner
+        miner = WorkflowMiner()
+    result = aggregate(selected, miner, discovery)
     if discovery is not None:
         result["discovery"] = discovery
+    if args.counts_only:
+        return result
     candidates = miner.candidates(lambda label: duplicates_preset(label, result["signals"]))
     result["candidate_count"] = len(candidates)
     if args.review and candidates:

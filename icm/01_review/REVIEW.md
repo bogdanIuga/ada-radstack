@@ -1,5 +1,19 @@
 # Ada Radstack | Independent review and improvement plan
 
+## Discovery follow-up on 4d5d13a
+
+Both exploratory reports lacked local history and a completed clinician interview. Their common evidence concerns the investigation itself. Neither establishes a clinical preference, a failure rate or a need for a new integration. Keep the private reports outside the package.
+
+| Findings | Evidence in the baseline | Acceptance |
+| --- | --- | --- |
+| AR-01, AR-05 | `sources.py` counts discoveries by group. `learn.py` combines processed files and mines phrases even when labels are unnecessary. | Distinguish files found, selected, processed, skipped and contributing usable turns. Counts alone require consent and return no candidate text. |
+| AR-02, AR-03, O04 | `dictation_style` matches only some edits at the start of a message. The live procedure already recognizes case switches. | Separate corrections, additions, case changes, release and one-off directions. Maintain the pasted-report exclusion. |
+| AR-07 | `review.py` assigns the matched file count to a changed label. | Preview and share the edited proposal without the original label or count. |
+| AR-04, AR-06, AR-08, AR-09, O01–O03, O05 | An interview exists within setup. Both investigations needed a private result without setup or publication. | Support an interview without installation, voluntary correction context, reported frequency, manual work and a portable partial result. Pending decisions stay with the user. |
+| AR-10 | The review preset and shared procedure already accept a single report for internal checks. | Preserve the existing single-report scenario. |
+
+## Published review
+
 **Goal**  A radiologist can install Ada from one GitHub link, dictate in their own style, correct one fact, and start a clean case without managing files or commands.
 
 **Baseline**  [Public revision d76db58](https://github.com/bogdanIuga/ada-radstack/tree/d76db58f2c4055cd27c3464361677e98c2f1c1d3) after PRs 1 and 2. A fresh Codex GPT-6.3 Astra High session and a separate Claude Opus 5.6 High session reviewed the same 26 files independently. Both read the source. Neither performed a clinical evaluation. This file records the baseline and the acceptance criteria. The changes that follow do not retroactively alter the findings.

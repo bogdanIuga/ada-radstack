@@ -142,6 +142,42 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(with_notes["note_signals"], {"diacritics-on": 1})
         self.assertEqual(with_notes["discovery"]["codex_memory"], 1)
 
+        output = self.cli("learn", *args, "--include-memory", "--counts-only")
+        counts = json.loads(output)
+        self.assertEqual(counts["signals"], sessions["signals"])
+        self.assertEqual(counts["note_signals"], {"diacritics-on": 1})
+        self.assertEqual(counts["coverage"]["codex_sessions"]["processed"], 1)
+        self.assertEqual(counts["coverage"]["claude_sessions"]["processed"], 1)
+        self.assertEqual(counts["coverage"]["codex_memory"]["processed"], 1)
+        self.assertEqual(counts["coverage"]["claude_memory"]["processed"], 0)
+        self.assertFalse({"approved_workflows", "candidate_count", "review"} & counts.keys())
+        for token in (candidate, "rollout-example", "MEMORY.md", "No pleural fluid"):
+            self.assertNotIn(token.casefold(), output.casefold())
+        self.cli("learn", *args, "--counts-only", "--review", "ro", status=2)
+
+    def test_unavailable_host_has_separate_coverage(self):
+        self.env["CLAUDE_CONFIG_DIR"] = str(self.folder / "nonexistent")
+        self.write(self.codex / "sessions" / "rollout-example.jsonl", codex("Fără diacritice."))
+        result = json.loads(self.cli("learn", "--auto", "--source", "both", "--counts-only"))
+        self.assertTrue(result["sample_incomplete"])
+        self.assertEqual(result["discovery"]["hosts_unavailable"], 1)
+        self.assertEqual(result["coverage"]["codex_sessions"]["processed"], 1)
+        self.assertEqual(result["coverage"]["claude_sessions"]["processed"], 0)
+
+    def test_selected_files_and_skipped_duplicates(self):
+        path = self.folder / "example.jsonl"
+        self.write(path, codex("Fără diacritice."))
+        args = ("--file", str(path), "--file", str(path), "--file", str(self.folder / "missing.md"))
+        result = json.loads(self.cli("learn", *args, "--counts-only"))
+        self.assertNotIn("discovery", result)
+        self.assertTrue(result["sample_incomplete"])
+        self.assertEqual(result["files_skipped"], 2)
+        coverage = result["coverage"]
+        self.assertEqual(coverage["manual_sessions"]["selected"], 2)
+        self.assertEqual(coverage["manual_sessions"]["processed"], 1)
+        self.assertEqual(coverage["manual_memory"]["skipped"], 1)
+        self.assertNotIn("discovered", coverage["manual_sessions"])
+
     def test_large_files_do_not_displace_eligible_conversations(self):
         sessions = self.codex / "sessions"
         old = sessions / "rollout-old.jsonl"
@@ -153,6 +189,12 @@ class WorkflowTests(unittest.TestCase):
             stream.truncate(16 * 1024**2 + 1)
         result = json.loads(self.cli("learn", "--auto", "--source", "codex"))
         self.assertEqual(result["discovery"]["oversized"], 1)
+        self.assertTrue(result["sample_incomplete"])
+        coverage = result["coverage"]["codex_sessions"]
+        self.assertEqual(coverage["discovered"], 33)
+        self.assertEqual(coverage["selected"], 32)
+        self.assertEqual(coverage["processed"], 32)
+        self.assertEqual(coverage["skipped"], 0)
         self.assertEqual(result["signals"], {"draft-now": 1})
 
     def test_waiting_is_explicit(self):
@@ -319,6 +361,77 @@ class WorkflowTests(unittest.TestCase):
                          {"single-message": 1})
         self.assertEqual(self.learn(["CT cranian. Ce scriu la concluzie, dacă e scurt?"])["dictation_style"], {})
 
+    def test_correction_release_and_continuation(self):
+        report = "Dictez un exemplu de exercițiu. Reperul imaginar măsoară 8 mm."
+        for edit in ("Te rog, înlocuiește 8 mm cu 9 mm.", "Poti sa inlocuiesti 8 mm cu 9 mm?",
+                     "Am greșit, sunt 9 mm.", "Scuze, voiam să spun 9 mm.", "Please replace 8 mm with 9 mm."):
+            with self.subTest(edit=edit):
+                result = self.learn([report, edit])
+                self.assertEqual(result["dictation_style"].get("corrections"), 1)
+                self.assertNotIn("multi-message", result["dictation_style"])
+                self.assertNotIn("wait-for-end", result["signals"])
+        continued = self.learn([report, "Continui. Al doilea reper are 9 mm."])
+        self.assertEqual(continued["dictation_style"]["multi-message"], 1)
+        self.assertNotIn("corrections", continued["dictation_style"])
+        for cue in ("Acum poți să redactezi varianta completă.", "Poți redacta acum.", "Draft now."):
+            with self.subTest(cue=cue):
+                result = self.learn([report, cue, "Rectific, 9 mm."])
+                self.assertEqual(result["dictation_style"]["draft-release"], 1)
+                self.assertEqual(result["dictation_style"]["corrections"], 1)
+                self.assertNotIn("draft-now", result["signals"])
+        self.assertNotIn("draft-release", self.learn([report, "Nu redacta acum."])["dictation_style"])
+
+    def test_explicit_case_boundaries(self):
+        report = "Dictez un exemplu. Reper imaginar de 6 mm."
+        for boundary in ("Caz nou", "Alt pacient", "New case"):
+            with self.subTest(boundary=boundary):
+                for turns in ([boundary + ". Reper imaginar de 7 mm."], [boundary, "Reper imaginar de 7 mm."]):
+                    result = self.learn([report, *turns, "Rectific, 8 mm."])
+                    self.assertNotIn("multi-message", result["dictation_style"])
+                    self.assertEqual(result["dictation_style"]["corrections"], 1)
+                reset = self.learn([report, boundary, "Rectific, 8 mm."])
+                self.assertNotIn("corrections", reset["dictation_style"])
+                self.assertNotIn("multi-message", reset["dictation_style"])
+
+    def test_one_off_fragments_stay_with_their_own_report(self):
+        temporary = "Dictez RMN. De data asta, fără titluri. Reper de 6 mm."
+        conclusion = "Concluzie, reper de 6 mm."
+        scoped = self.learn(["Caz nou. " + temporary, conclusion])
+        self.assertEqual(scoped["dictation_style"], {})
+        self.assertEqual(scoped["signals"], {})
+        prior = "Dictez CT. Reper de 8 mm. Concluzie, reper."
+        self.assertEqual(self.learn([prior, temporary, conclusion])["dictation_style"], {"single-message": 1})
+
+    def test_conclusion_in_a_separate_turn(self):
+        report = ["Dictez CT genunchi.", "Concluzie, fără modificări."]
+        result = self.learn([*report, "Rectific, minime modificări.", "Redactează acum."])
+        self.assertEqual(result["dictation_style"], {"multi-message": 1, "corrections": 1, "draft-release": 1})
+        self.assertNotIn("draft-now", result["signals"])
+
+    def test_new_case_needs_no_dictation_keyword(self):
+        for start in (["Caz nou. CT genunchi."], ["Caz nou.", "CT genunchi."]):
+            result = self.learn([*start, "Concluzie, fără modificări.", "Redactează acum."])
+            self.assertEqual(result["dictation_style"], {"multi-message": 1, "draft-release": 1})
+            self.assertNotIn("draft-now", result["signals"])
+
+    def test_scoped_edits_do_not_become_preferences(self):
+        scoped = self.learn(["Pentru această versiune, fără titluri."],
+                            ["Doar de data asta, fără diacritice."],
+                            ["For this report, use sections."])
+        self.assertEqual(scoped["signals"], {})
+        self.assertEqual(scoped["candidate_count"], 0)
+        scoped_report = self.learn(["Doar de data asta. CT. Descriere: reper de 6 mm. Concluzii: reper."])
+        self.assertEqual(scoped_report["dictation_style"], {})
+        self.assertEqual(self.learn(["Fără diacritice."])["signals"], {"diacritics-off": 1})
+        report = "Dictez CT. Reper de 6 mm."
+        added = self.learn([report, "De fapt, mai adaug un reper de 8 mm."])
+        self.assertEqual(added["dictation_style"]["multi-message"], 1)
+        self.assertNotIn("corrections", added["dictation_style"])
+        pasted = self.learn([report, "Te rog, corectează raportul următor.",
+                             "CT. Descriere: nodul de 7 mm. Concluzii: nodul de 7 mm."])
+        self.assertNotIn("corrections", pasted["dictation_style"])
+        self.assertNotIn("sections", pasted["dictation_style"])
+
     def test_pasted_reports_are_not_style(self):
         report = "CT torace.\nDescriere:\nFără revărsat pleural.\nConcluzii:\nFără revărsat pleural."
         self.assertEqual(self.learn([report])["dictation_style"],
@@ -349,6 +462,15 @@ class WorkflowTests(unittest.TestCase):
         result = self.learn(turns, [*turns, "Scrie raportul acum."])
         self.assertEqual(result["files_read"], 2)
         self.assertEqual(result["files_overlapping"], 1)
+        shared = self.learn([*turns, "Pas distinct A"], [*turns, "Pas distinct B"])
+        self.assertEqual(shared["coverage"]["codex_sessions"]["evidence_files"], 2)
+        longer = self.folder / "long.jsonl"
+        shorter = self.folder / "short.jsonl"
+        self.write(longer, *map(codex, [*turns, "Pas distinct"]))
+        self.write(shorter, *map(codex, turns))
+        ordered = json.loads(self.cli("learn", "--file", str(longer), "--file", str(shorter)))
+        self.assertEqual(ordered["coverage"]["manual_sessions"]["evidence_files"], 1)
+        self.assertEqual(ordered["files_read"], 2)
         self.assertEqual(result["signals"], {"diacritics-off": 1, "draft-now": 1})
         # Separate conversations may open with the same single request.
         separate = self.learn(["Fără diacritice.", "Exemplu unu"], ["Fără diacritice.", "Exemplu doi"])
@@ -367,6 +489,12 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(patterns.generic_label("Prepare teaching slides → group slides by topic", "en"),
                          "Prepare presentations → Group presentations")
         self.assertIsNone(patterns.generic_label("Organizează macheta", "ro"))
+        suggested = "Pregătire prezentări congres"
+        self.assertEqual(patterns.approved_workflow("  " + suggested, suggested, 4),
+                         {"label": suggested, "provenance": "historical", "files": 4})
+        self.assertEqual(patterns.approved_workflow("Traducere materiale", suggested, 4),
+                         {"label": "Traducere materiale", "provenance": "user-proposed"})
+        self.assertIsNone(patterns.approved_workflow("Cod 123", suggested, 4))
         self.assertEqual(patterns._phrases("Pregătește raportul Popescu"), {})
         self.assertTrue(patterns._phrases("Pregătește raportul lunar"))
 

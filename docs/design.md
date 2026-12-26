@@ -29,7 +29,7 @@ The [ACR dictation assistant use case](https://www.acr.org/Data-Science-and-Info
 | `~/.ada-radstack/default.json` | User preferences |
 | `~/.ada-radstack/<hash>.json` | Overrides for one resolved directory, keyed by SHA-256 of its normalized path |
 | `~/.ada-radstack/previous/` | Last replaced version of each generated preset and any base copy kept during an approved update |
-| Active personal instructions in Codex or Claude Code | Optional [feedback rule](../skills/ada-radstack/assets/feedback-routing.md) for new chats. Codex also supports a separate radiology rule. |
+| Active personal instructions in Codex or Claude Code | Optional [feedback rule](../skills/ada-radstack/assets/feedback-routing.md) for new chats. Separate choices cover [radiology work in Codex](../skills/ada-radstack/assets/routing.md) and, on request, [reports in Claude Code](../skills/ada-radstack/assets/report-routing.md). |
 | User skills for the chosen host | One SKILL.md per approved personal workflow |
 | Project folders | No setup files. Project state is created only on request. |
 
